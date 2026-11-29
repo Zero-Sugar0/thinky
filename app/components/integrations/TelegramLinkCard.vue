@@ -12,8 +12,10 @@ const {
   unlinkTelegram,
 } = useTelegramLink();
 
+const toast = useToast();
 const unlinking = ref(false);
 const copied = ref(false);
+let copiedResetTimer: ReturnType<typeof setTimeout> | undefined;
 
 const botLabel = computed(() => {
   const username = telegramLink.value?.botUsername;
@@ -45,18 +47,61 @@ async function onUnlink() {
   }
 }
 
+async function copyText(text: string) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+  }
+  catch {
+    // Fall through to the selection-based fallback for browsers that block clipboard access.
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  textarea.setSelectionRange(0, text.length);
+  const copied = document.execCommand("copy");
+  textarea.remove();
+
+  if (!copied) {
+    throw new Error("Clipboard access is unavailable");
+  }
+}
+
 async function copyCode() {
   const code = pendingCode.value ?? telegramLink.value?.pendingCode;
   if (!code) {
     return;
   }
 
-  await navigator.clipboard.writeText(`link ${code}`);
-  copied.value = true;
-  setTimeout(() => {
-    copied.value = false;
-  }, 2000);
+  try {
+    await copyText(`link ${code}`);
+    copied.value = true;
+    if (copiedResetTimer) clearTimeout(copiedResetTimer);
+    copiedResetTimer = setTimeout(() => {
+      copied.value = false;
+    }, 2000);
+  }
+  catch {
+    toast.add({
+      title: "Could not copy link code",
+      description: "Select and copy the code manually, then send it to your Thinky bot.",
+      color: "error",
+      icon: "i-lucide-alert-circle",
+    });
+  }
 }
+
+onBeforeUnmount(() => {
+  if (copiedResetTimer) clearTimeout(copiedResetTimer);
+});
 </script>
 
 <template>
@@ -134,7 +179,7 @@ async function copyCode() {
       <ol class="space-y-2 text-xs text-muted">
         <li class="flex gap-2">
           <span class="text-dimmed">1.</span>
-          <span v-if="startLink">Tap Open Telegram below and press Start. The code is sent for you.</span>
+          <span v-if="startLink">Open Telegram and tap Start once. Telegram sends the code for you—no manual message needed.</span>
           <span v-else>Open a private chat with {{ botLabel }} on Telegram and send <code class="text-toned">link {{ pendingCode }}</code></span>
         </li>
         <li class="flex gap-2">

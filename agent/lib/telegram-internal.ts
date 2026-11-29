@@ -22,14 +22,20 @@ export async function consumeTelegramLinkCodeRemote(input: {
   telegramUsername?: string;
   telegramDisplayName?: string;
 }) {
-  const response = await fetch(`${appOrigin()}/api/internal/telegram/link/consume`, {
-    method: "POST",
-    headers: internalHeaders(),
-    body: JSON.stringify(input),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${appOrigin()}/api/internal/telegram/link/consume`, {
+      method: "POST",
+      headers: internalHeaders(),
+      body: JSON.stringify(input),
+    });
+  }
+  catch {
+    return { ok: false as const, reason: "unavailable" as const };
+  }
 
   if (!response.ok) {
-    return { ok: false as const, reason: "invalid" as const };
+    return { ok: false as const, reason: "unavailable" as const };
   }
 
   return response.json() as Promise<

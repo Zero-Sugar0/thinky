@@ -47,7 +47,9 @@ async function tryHandleLinkCommand(ctx: TelegramContext, message: TelegramMessa
   await ctx.telegram.sendMessage(
     result.reason === "expired"
       ? `That link code has expired. Generate a new one in ${SETTINGS_PLACE}.`
-      : `That link code is invalid. Generate a fresh code in ${SETTINGS_PLACE}.`,
+      : result.reason === "unavailable"
+        ? "I couldn't verify that link code right now. Please try again in a moment."
+        : `That link code is invalid. Generate a fresh code in ${SETTINGS_PLACE}.`,
   );
   return true;
 }
