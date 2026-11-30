@@ -19,6 +19,7 @@ export const agentActivity = pgTable("agent_activity", {
   title: text("title").notNull(),
   detail: text("detail").notNull().default(""),
   externalLogId: text("external_log_id"),
+  payload: text("payload"), // JSON for proposals: { toolSlug, arguments }
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, table => [index("agent_activity_user_created_idx").on(table.userId, table.createdAt)]);
 

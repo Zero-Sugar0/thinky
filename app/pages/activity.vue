@@ -1,5 +1,6 @@
 <script setup lang="ts">
 interface ActivityEntry {
+  tag?: string;
   id: string;
   kind: string;
   status: string;
@@ -18,7 +19,29 @@ interface ActivityResponse {
   controls: { proactiveEnabled: boolean; proactiveFrequency: string | null; proactiveChannel: string | null };
 }
 
+const toast = useToast();
 const { data, refresh, pending, error } = await useFetch<ActivityResponse>("/api/activity");
+
+// Per-proposal state, so only the pressed button shows a spinner.
+const resolving = reactive<Record<string, "approve" | "decline" | undefined>>({});
+
+async function resolve(entry: ActivityEntry, decision: "approve" | "decline") {
+  resolving[entry.id] = decision;
+  try {
+    const result = await $fetch<{ ok: boolean; message: string }>(`/api/activity/${entry.id}/resolve`, {
+      method: "POST",
+      body: { decision },
+    });
+    toast.add({ title: result.message, color: result.ok ? "success" : "error" });
+    await refresh();
+  }
+  catch {
+    toast.add({ title: "Could not update this proposal. Try again.", color: "error" });
+  }
+  finally {
+    resolving[entry.id] = undefined;
+  }
+}
 
 const formatTime = (value: number | null) => (value
   ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -109,12 +132,38 @@ onBeforeUnmount(() => clearInterval(timer));
               <p class="text-xs text-muted">
                 {{ entry.detail }}
               </p>
-              <NuxtLink
-                to="/chat"
-                class="mt-1 inline-block text-xs text-primary"
-              >
-                Review in chat
-              </NuxtLink>
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <NuxtLink
+                  to="/chat"
+                  class="text-xs text-primary"
+                >
+                  Review in chat
+                </NuxtLink>
+                <div class="flex items-center gap-1">
+                  <span
+                    v-if="entry.tag"
+                    class="rounded border border-default px-1 py-px font-mono text-[10px] tracking-wider text-toned"
+                  >{{ entry.tag }}</span>
+                  <UButton
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    :loading="resolving[entry.id] === 'decline'"
+                    :disabled="!!resolving[entry.id]"
+                    @click="resolve(entry, 'decline')"
+                  >
+                    Decline
+                  </UButton>
+                  <UButton
+                    size="xs"
+                    :loading="resolving[entry.id] === 'approve'"
+                    :disabled="!!resolving[entry.id]"
+                    @click="resolve(entry, 'approve')"
+                  >
+                    Approve
+                  </UButton>
+                </div>
+              </div>
             </li>
           </ul>
         </section>
