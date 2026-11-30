@@ -163,6 +163,7 @@ Enables Thinky to join Zoom, Google Meet, Microsoft Teams, and Webex calls, spea
 | `RECALL_API_KEY` | Region-specific Recall API key from dashboard |
 | `RECALL_WORKSPACE_VERIFICATION_SECRET` | Secret used to verify incoming HMAC SHA-256 signatures from Recall webhooks |
 | `PUBLIC_API_BASE_URL` | Stable public HTTPS app URL (e.g. `https://your-domain.vercel.app` or a public tunnel in dev) receiving Recall webhook callbacks. |
+| `COMPOSIO_WEBHOOK_SECRET` | Signing secret from the Composio webhook subscription. Required: without it every trigger event is refused. |
 
 Save a Deepgram Voice Agent credential under Agents → Deepgram in the same
 Recall workspace and region used by `RECALL_API_KEY`. Meeting creation configures
