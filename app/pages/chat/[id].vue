@@ -206,6 +206,7 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
     </template>
 
     <template #body>
+      <ChatUpdates />
       <div
         v-if="resumePending"
         class="flex flex-1 items-center justify-center text-sm text-dimmed"
