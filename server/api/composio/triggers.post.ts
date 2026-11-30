@@ -30,9 +30,12 @@ export default defineEventHandler(async (event) => {
       success: true,
     };
   } catch (error) {
+    // Pass Composio's own reason through so the owner can fix the settings. Log the full error for us.
+    const reason = error instanceof Error ? error.message : "Composio did not accept this trigger.";
+    console.error("[composio] trigger create failed", { slug: input.slug, reason });
     throw createError({
       statusCode: 502,
-      statusMessage: error instanceof Error ? error.message : "Failed to create trigger",
+      statusMessage: reason.slice(0, 300),
     });
   }
 });
