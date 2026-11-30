@@ -1,5 +1,6 @@
 import { getComposioClient, isComposioConfigured } from "~~/server/utils/composio";
 import { recordComposioSignal } from "~~/server/utils/signals";
+import { recordActivity } from "~~/server/utils/agent-activity";
 
 export default defineEventHandler(async (event) => {
   if (!isComposioConfigured()) throw createError({ statusCode: 503, statusMessage: "Composio is not configured" });
@@ -33,6 +34,16 @@ export default defineEventHandler(async (event) => {
         toolkit: normalizedPayload.toolkitSlug,
         triggerSlug: normalizedPayload.triggerSlug,
       }).catch(error => console.warn("[composio] could not record signal", error instanceof Error ? error.message : error));
+
+      await recordActivity({
+        userId: normalizedPayload.userId,
+        kind: "event",
+        status: "seen",
+        source: "composio",
+        toolkit: normalizedPayload.toolkitSlug,
+        title: `${normalizedPayload.toolkitSlug}: ${normalizedPayload.triggerSlug}`,
+        externalLogId: normalizedPayload.id ?? null,
+      });
     }
 
     return {

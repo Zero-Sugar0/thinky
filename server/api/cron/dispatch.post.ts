@@ -9,6 +9,7 @@ import {
   listDeliveryTargets,
 } from "~~/server/utils/notifications";
 import { deliverToPlan } from "~~/server/utils/delivery";
+import { recordActivity } from "~~/server/utils/agent-activity";
 import { formatReminder, planDelivery } from "#shared/delivery-plan";
 
 const BATCH = 20;
@@ -33,6 +34,7 @@ export default defineEventHandler(async (event) => {
       const { attempt } = planDelivery(["chat", "slack", "imessage", "telegram"], targets);
       const delivered = await deliverToPlan(attempt, text, `reminder:${reminder.id}`);
       await completeReminder(reminder.id, reminder.userId, delivered, text);
+      await recordActivity({ userId: reminder.userId, kind: "reminder", status: "sent", source: "reminder", title: reminder.title, detail: delivered.join(", ") });
       remindersSent++;
     }
     catch {
@@ -53,6 +55,7 @@ export default defineEventHandler(async (event) => {
       }
       else {
         await completeNotification(notification.id, delivered);
+        await recordActivity({ userId: notification.userId, kind: "notification", status: "sent", source: "check-in", title: notification.content.slice(0, 160), detail: delivered.join(", ") });
         notificationsSent++;
       }
     }
