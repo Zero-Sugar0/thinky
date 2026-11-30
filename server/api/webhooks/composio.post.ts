@@ -4,13 +4,16 @@ import { recordActivity } from "~~/server/utils/agent-activity";
 
 export default defineEventHandler(async (event) => {
   if (!isComposioConfigured()) throw createError({ statusCode: 503, statusMessage: "Composio is not configured" });
+  // Without the secret the SDK would skip signature checks, so refuse every event instead.
+  const secret = process.env.COMPOSIO_WEBHOOK_SECRET?.trim();
+  if (!secret) throw createError({ statusCode: 503, statusMessage: "COMPOSIO_WEBHOOK_SECRET is not set" });
   const composio = getComposioClient();
   if (!composio) throw createError({ statusCode: 503, statusMessage: "Composio is not configured" });
 
   try {
     const webRequest = toWebRequest(event);
     const parsed = await composio.triggers.parse(webRequest, {
-      verifySecret: process.env.COMPOSIO_WEBHOOK_SECRET,
+      verifySecret: secret,
     });
 
     const version = parsed.version;
