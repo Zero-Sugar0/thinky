@@ -41,7 +41,7 @@ onBeforeUnmount(() => clearInterval(timer));
       <AppNavbar />
     </template>
     <template #body>
-      <div class="mx-auto w-full max-w-5xl space-y-4 px-3 pb-8 pt-[calc(var(--ui-header-height,3.5rem)+1.25rem)] sm:px-5 sm:pb-10 sm:pt-[calc(var(--ui-header-height,3.5rem)+1.5rem)]">
+      <div class="dashboard-page-content max-w-5xl space-y-5 pt-[calc(var(--ui-header-height,3.5rem)+1.25rem)] sm:pt-[calc(var(--ui-header-height,3.5rem)+1.5rem)]">
         <header class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">

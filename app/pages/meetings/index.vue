@@ -111,7 +111,7 @@ function getStatusBadgeColor(st: string) {
     </template>
 
     <template #body>
-      <div class="p-3 sm:p-6 space-y-4 sm:space-y-6 max-w-4xl mx-auto pt-[calc(var(--ui-header-height,3.5rem)+1rem)] sm:pt-6">
+      <div class="dashboard-page-content max-w-4xl space-y-5 pt-[calc(var(--ui-header-height,3.5rem)+1rem)] sm:pt-6">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h1 class="text-lg sm:text-xl font-semibold text-highlighted">

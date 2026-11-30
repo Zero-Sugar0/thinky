@@ -216,9 +216,9 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
 
       <div
         v-else
-        class="flex min-h-0 min-w-0 flex-1"
+        class="flex min-h-0 min-w-0 flex-1 overflow-hidden"
       >
-        <UContainer class="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-2 px-2 pb-[env(safe-area-inset-bottom)] sm:px-4">
+        <UContainer class="mx-auto flex h-full w-full max-w-4xl min-h-0 min-w-0 flex-1 flex-col gap-3 px-3 pb-[env(safe-area-inset-bottom)] sm:px-6">
           <UChatMessages
             should-auto-scroll
             :messages="messages"
@@ -243,7 +243,7 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 header: 'mb-1 justify-end',
               },
             }"
-            class="pt-(--ui-header-height) pb-3"
+            class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-(--ui-header-height) pb-3"
           >
             <template #indicator>
               <ChatActivityIndicator />
