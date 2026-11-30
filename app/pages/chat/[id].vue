@@ -41,28 +41,82 @@ const { pendingChallenges, failedChallenges, tryResumeConnectedChallenges } = us
 
 const input = ref("");
 const attachmentInput = ref<HTMLInputElement>();
-const attachmentName = ref("");
-const attachment = ref<{ data: string; mediaType: string; filename: string }>();
+const attachments = ref<Array<{
+  data: string;
+  filename: string;
+  mediaType: string;
+  previewUrl?: string;
+  size: number;
+}>>([]);
+const preparingAttachments = ref(false);
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHMENT_COUNT = 5;
 
 function openAttachmentPicker() {
-  attachmentInput.value?.click();
+  if (!preparingAttachments.value) attachmentInput.value?.click();
 }
 
-function handleAttachmentChange(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) {
-    attachment.value = undefined;
-    attachmentName.value = "";
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("The selected file could not be read."));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("The selected file could not be read."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleAttachmentChange(event: Event) {
+  const fileInput = event.target as HTMLInputElement;
+  const files = Array.from(fileInput.files ?? []);
+  fileInput.value = "";
+  if (files.length === 0) return;
+
+  const existingSize = attachments.value.reduce((total, file) => total + file.size, 0);
+  const selectedSize = files.reduce((total, file) => total + file.size, 0);
+  if (attachments.value.length + files.length > MAX_ATTACHMENT_COUNT) {
+    toast.add({ title: `Choose up to ${MAX_ATTACHMENT_COUNT} files per message`, color: "warning" });
+    return;
+  }
+  if (existingSize + selectedSize > MAX_ATTACHMENT_BYTES) {
+    toast.add({ title: "Attachments must total 25 MB or less", color: "warning" });
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result !== "string") return;
-    attachment.value = { data: reader.result, mediaType: file.type || "application/octet-stream", filename: file.name };
-    attachmentName.value = file.name;
-  };
-  reader.readAsDataURL(file);
+  preparingAttachments.value = true;
+  const staged: typeof attachments.value = [];
+  try {
+    for (const file of files) {
+      staged.push({
+        data: await readFileAsDataUrl(file),
+        filename: file.name,
+        mediaType: file.type || "application/octet-stream",
+        previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+        size: file.size,
+      });
+    }
+    attachments.value = [...attachments.value, ...staged];
+  }
+  catch {
+    staged.forEach(file => file.previewUrl && URL.revokeObjectURL(file.previewUrl));
+    toast.add({ title: "Could not read the selected files", color: "error" });
+  }
+  finally {
+    preparingAttachments.value = false;
+  }
+}
+
+function removeAttachment(index: number) {
+  const [removed] = attachments.value.splice(index, 1);
+  if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+}
+
+function formatFileSize(size: number) {
+  return size < 1024 * 1024
+    ? `${Math.max(1, Math.round(size / 1024))} KB`
+    : `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 watch(status, (value) => {
@@ -170,18 +224,23 @@ async function toggleRecording() {
 
 onUnmounted(() => {
   if (recording.value) recorder?.stop();
+  attachments.value.forEach(file => file.previewUrl && URL.revokeObjectURL(file.previewUrl));
 });
 
 function handleSubmit(e: Event) {
   e.preventDefault();
   const text = input.value.trim();
-  if ((!text && !attachment.value) || isBusy.value) return;
-  const selectedAttachment = attachment.value;
+  if ((!text && attachments.value.length === 0) || isBusy.value || preparingAttachments.value) return;
+
+  const selectedAttachments = attachments.value.map(({ data, mediaType, filename }) => ({
+    data,
+    mediaType,
+    filename,
+  }));
+  attachments.value.forEach(file => file.previewUrl && URL.revokeObjectURL(file.previewUrl));
+  attachments.value = [];
   input.value = "";
-  attachment.value = undefined;
-  attachmentName.value = "";
-  if (attachmentInput.value) attachmentInput.value.value = "";
-  void send(text, selectedAttachment);
+  void send(text, selectedAttachments);
 }
 
 function handleInputResponses(responses: Parameters<typeof respond>[0]) {
@@ -192,7 +251,7 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
 <template>
   <UDashboardPanel
     id="chat"
-    class="relative min-h-0 min-w-0"
+    class="relative min-h-0 min-w-0 chat-workspace"
     :ui="{ body: 'p-0 sm:p-0 overscroll-none' }"
   >
     <template #header>
@@ -282,18 +341,18 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
           </div>
 
           <p
-            v-if="recording || transcribing"
+            v-if="recording || transcribing || preparingAttachments"
             class="px-3 text-xs text-muted"
             role="status"
             aria-live="polite"
           >
-            {{ recording ? "Recording… tap the microphone again to finish." : "Transcribing audio…" }}
+            {{ recording ? "Recording… tap the microphone again to finish." : transcribing ? "Transcribing audio…" : "Preparing attachments…" }}
           </p>
           <UChatPrompt
             v-model="input"
             :error="chatError"
             variant="subtle"
-            class="sticky bottom-1 z-10 [view-transition-name:chat-prompt] rounded-b-none"
+            class="sticky bottom-1 z-10 rounded-2xl shadow-lg shadow-black/5 [view-transition-name:chat-prompt]"
             :ui="{ base: 'px-1.5' }"
             @submit="handleSubmit"
           >
@@ -301,8 +360,10 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
               <input
                 ref="attachmentInput"
                 type="file"
-                accept="image/*,.pdf,.txt,.csv,.md,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                accept="*/*"
+                multiple
                 class="sr-only"
+                :disabled="preparingAttachments"
                 @change="handleAttachmentChange"
               >
               <UButton
@@ -321,39 +382,44 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 color="neutral"
                 variant="ghost"
                 size="sm"
-                aria-label="Attach an image or file"
-                title="Attach an image or file"
+                :loading="preparingAttachments"
+                :disabled="preparingAttachments"
+                aria-label="Attach files"
+                title="Attach files"
                 @click="openAttachmentPicker"
               />
               <span
-                v-if="attachment"
-                class="inline-flex max-w-56 items-center gap-2 rounded-lg border border-default bg-elevated px-1.5 py-1"
+                v-for="(file, index) in attachments"
+                :key="`${file.filename}-${index}`"
+                class="inline-flex max-w-56 min-w-0 items-center gap-2 rounded-xl bg-elevated/80 px-2 py-1.5 shadow-sm shadow-black/5"
               >
                 <img
-                  v-if="attachment.mediaType.startsWith('image/')"
-                  :src="attachment.data"
-                  :alt="attachment.filename"
-                  class="size-7 rounded object-cover"
+                  v-if="file.previewUrl"
+                  :src="file.previewUrl"
+                  :alt="`Preview of ${file.filename}`"
+                  class="size-8 shrink-0 rounded-lg object-cover"
                 >
                 <UIcon
                   v-else
-                  name="i-lucide-file"
-                  class="ms-1 size-4 text-dimmed"
+                  :name="file.mediaType.startsWith('audio/') ? 'i-lucide-file-audio' : file.mediaType.startsWith('video/') ? 'i-lucide-file-video' : 'i-lucide-file'"
+                  class="ms-0.5 size-4 shrink-0 text-dimmed"
                   aria-hidden="true"
                 />
-                <span
-                  class="min-w-0 truncate text-xs text-dimmed"
-                  :title="attachmentName"
-                >
-                  {{ attachmentName }}
+                <span class="min-w-0">
+                  <span class="block max-w-36 truncate text-xs font-medium text-highlighted" :title="file.filename">
+                    {{ file.filename }}
+                  </span>
+                  <span class="block text-[10px] text-dimmed">
+                    {{ formatFileSize(file.size) }}
+                  </span>
                 </span>
                 <UButton
                   icon="i-lucide-x"
                   color="neutral"
                   variant="ghost"
                   size="xs"
-                  aria-label="Remove attachment"
-                  @click="attachment = undefined; attachmentName = ''; if (attachmentInput) attachmentInput.value = ''"
+                  :aria-label="`Remove ${file.filename}`"
+                  @click="removeAttachment(index)"
                 />
               </span>
               <ChatStreamInspector :status="status" />

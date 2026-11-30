@@ -45,6 +45,9 @@ const specialistProfiles: Record<string, { name: string; team: string }> = {
   seo: { name: "Oliver Reed", team: "SEO" },
   operations: { name: "Elena Ruiz", team: "Operations" },
   finance: { name: "Daniel Brooks", team: "Finance" },
+  "decision-analyst": { name: "Mina Patel", team: "Decision analysis" },
+  "learning-coach": { name: "Elliot Brooks", team: "Learning" },
+  "writing-editor": { name: "Nora Kim", team: "Writing" },
 };
 
 function getTerminalToolName(toolName: string) {
@@ -173,12 +176,12 @@ const showThinking = computed(
 
         <pre
           v-if="part.input && (!isDynamicToolUIPart(part) || shouldShowToolInput(part as EveDynamicToolPart))"
-          class="max-h-40 max-w-full overflow-auto rounded-md border border-default/60 bg-muted/70 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
+          class="max-h-40 max-w-full overflow-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
         >{{ JSON.stringify(part.input, null, 2) }}</pre>
 
         <pre
           v-if="part.output || part.errorText"
-          class="max-h-48 max-w-full overflow-auto rounded-md border border-default/60 bg-muted/70 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
+          class="max-h-48 max-w-full overflow-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
           :class="part.errorText ? 'text-error' : ''"
         >{{ part.errorText ?? JSON.stringify(part.output, null, 2) }}</pre>
       </UChatTool>

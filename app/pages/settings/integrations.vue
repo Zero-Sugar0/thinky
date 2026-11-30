@@ -9,9 +9,9 @@ const totalCount = computed(() => connectors.value?.length ?? 0);
 
 const servicesDescription = computed(() => {
   if (isInitialLoad.value || error.value) {
-    return "OAuth tools available in chat, Slack, and iMessage once linked.";
+    return "OAuth tools are available in Thinky and linked messaging channels.";
   }
-  return `${connectedCount.value} of ${totalCount.value} connected · OAuth tools available in chat, Slack, and iMessage once linked.`;
+  return `${connectedCount.value} of ${totalCount.value} connected · OAuth tools are available in Thinky and linked messaging channels.`;
 });
 </script>
 
@@ -40,8 +40,15 @@ const servicesDescription = computed(() => {
 
         <div class="space-y-8">
           <SettingsSection
-            title="Channels"
-            description="Link messaging platforms to your Thinky account."
+            title="Messaging bots"
+            description="Configure direct Chat SDK webhooks for Slack, Telegram, and WhatsApp. No Vercel Connect credentials are used for these bots."
+          >
+            <IntegrationsMessagingChannels />
+          </SettingsSection>
+
+          <SettingsSection
+            title="Account links"
+            description="Link messaging identities to your Thinky profile."
           >
             <IntegrationsSlackLinkCard />
             <IntegrationsIMessageCard />

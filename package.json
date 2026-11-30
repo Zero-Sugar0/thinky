@@ -36,6 +36,10 @@
   },
   "dependencies": {
     "@ai-sdk/mcp": "^2.0.41",
+    "@chat-adapter/slack": "^4.45.0",
+    "@chat-adapter/state-pg": "^4.45.0",
+    "@chat-adapter/telegram": "^4.45.0",
+    "@chat-adapter/whatsapp": "^4.45.0",
     "@comark/nuxt": "^0.6.2",
     "@composio/core": "^0.27.0",
     "@daytonaio/sdk": "0.234.0",
@@ -50,6 +54,7 @@
     "@vercel/connect": "2.0.1",
     "ai": "^7.0.85",
     "better-auth": "^1.7.2",
+    "chat": "^4.45.0",
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
     "eve": "^0.47.3",
