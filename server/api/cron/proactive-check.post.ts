@@ -7,6 +7,7 @@ import { dispatchProactiveSuggestion } from "~~/server/utils/proactive";
 import { FREQUENCY_HOURS, type ProactiveChannel, type ProactiveFrequency } from "#shared/types/profile";
 import { pruneOldSignals } from "~~/server/utils/signals";
 import { fetchUserMemoryEntries } from "~~/server/utils/memory";
+import { runScheduledReview } from "~~/server/utils/background-review";
 
 function randomRolls(): CheckinRolls {
   const values = new Uint32Array(2);
@@ -47,6 +48,13 @@ export default defineEventHandler(async (event) => {
       results.push({ userId: profile.userId, queued: false, reason: "disabled" });
       continue;
     }
+
+    // Scheduled review: the agent checks connected apps once per cadence, within its hourly budget.
+    await runScheduledReview({
+      userId: profile.userId,
+      channelPref: profile.proactiveChannel as ProactiveChannel,
+      cadenceHours: FREQUENCY_HOURS[profile.proactiveFrequency as ProactiveFrequency] ?? FREQUENCY_HOURS["4h"],
+    }).catch(error => console.warn("[proactive] scheduled review failed", error instanceof Error ? error.message : error));
 
     const memories = await fetchUserMemoryEntries(profile.userId);
     const { signals, facts } = await gatherCheckin({
