@@ -9,3 +9,4 @@ export * from "./schema/meetings";
 export * from "./schema/tasks";
 export * from "./schema/notifications";
 export * from "./schema/signals";
+export * from "./schema/activity";

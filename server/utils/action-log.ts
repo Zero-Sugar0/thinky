@@ -1,7 +1,7 @@
-import { desc, eq } from "drizzle-orm";
-import { db, schema } from "@nuxthub/db";
 import type { AgentActionLogEntry } from "#shared/types/tasks";
+import { listActivityForUser, recordActivity } from "~~/server/utils/agent-activity";
 
+/** Records an external side effect. Now stored in the generic agent_activity log. */
 export async function recordAgentAction(input: {
   userId: string;
   toolSlug: string;
@@ -10,31 +10,27 @@ export async function recordAgentAction(input: {
   summary: string;
   externalLogId?: string | null;
 }): Promise<void> {
-  await db.insert(schema.agentActionLog).values({
-    id: crypto.randomUUID(),
+  await recordActivity({
     userId: input.userId,
-    toolSlug: input.toolSlug,
-    toolkit: input.toolkit ?? null,
+    kind: "action",
     status: input.status,
-    summary: input.summary,
+    source: "composio",
+    toolkit: input.toolkit ?? null,
+    title: input.summary || input.toolSlug,
+    detail: input.toolSlug,
     externalLogId: input.externalLogId ?? null,
   });
 }
 
 export async function listAgentActionsForUser(userId: string, limit: number): Promise<AgentActionLogEntry[]> {
-  const rows = await db.select()
-    .from(schema.agentActionLog)
-    .where(eq(schema.agentActionLog.userId, userId))
-    .orderBy(desc(schema.agentActionLog.createdAt))
-    .limit(limit);
-
-  return rows.map(row => ({
-    id: row.id,
-    toolSlug: row.toolSlug,
-    toolkit: row.toolkit,
-    status: row.status,
-    summary: row.summary,
-    externalLogId: row.externalLogId,
-    createdAt: row.createdAt.getTime(),
+  const entries = await listActivityForUser(userId, ["action"], limit);
+  return entries.map(entry => ({
+    id: entry.id,
+    toolSlug: entry.detail,
+    toolkit: entry.toolkit,
+    status: entry.status,
+    summary: entry.title,
+    externalLogId: entry.externalLogId,
+    createdAt: entry.createdAt,
   }));
 }
