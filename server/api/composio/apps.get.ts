@@ -1,5 +1,6 @@
 import { getComposioClient, COMPOSIO_APP_ICONS, isComposioConfigured, type ComposioAppSummary } from "~~/server/utils/composio";
 import { COMPOSIO_TRIGGER_CATALOG, normalizeToolkitKey } from "~~/server/utils/composio-trigger-catalog";
+import { listActiveConnections } from "~~/server/utils/composio-connections";
 import { requireSessionUserId } from "~~/server/utils/session";
 
 export default defineEventHandler(async (event) => {
@@ -25,26 +26,20 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    // Fetch connected accounts for this specific user
-    const connectedAccountsResponse = await composio.connectedAccounts.list({
-      userIds: [userId],
-    });
+    // Every active connection for this user, across all pages.
+    const connections = await listActiveConnections(userId);
 
     const activeConnectionsMap = new Map<string, string>();
-    for (const acc of connectedAccountsResponse.items) {
-      if (acc.status === "ACTIVE" && !acc.isDisabled && acc.toolkit?.slug) {
-        activeConnectionsMap.set(acc.toolkit.slug.toLowerCase(), acc.id);
-      }
+    for (const connection of connections) {
+      activeConnectionsMap.set(connection.toolkitSlug.toLowerCase(), connection.id);
     }
 
     if (eventsOnly === "true") {
       // Events come only from the supported trigger catalog. Connection state is
       // shown per toolkit so people can see what is set up and what is missing.
       const connectedByKey = new Map<string, string>();
-      for (const acc of connectedAccountsResponse.items) {
-        if (acc.status === "ACTIVE" && !acc.isDisabled && acc.toolkit?.slug) {
-          connectedByKey.set(normalizeToolkitKey(acc.toolkit.slug), acc.id);
-        }
+      for (const connection of connections) {
+        connectedByKey.set(normalizeToolkitKey(connection.toolkitSlug), connection.id);
       }
 
       const toolkitMetadata = await composio.toolkits
@@ -58,6 +53,7 @@ export default defineEventHandler(async (event) => {
         const slug = entry.toolkit.toLowerCase();
         const toolkit = metadataBySlug.get(slug);
         const connectedAccountId = connectedByKey.get(normalizeToolkitKey(entry.toolkit));
+        const requiresConnection = !toolkit?.noAuth;
         return {
           slug,
           name: toolkit?.name || entry.toolkit.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase()),
@@ -65,7 +61,9 @@ export default defineEventHandler(async (event) => {
           logo: toolkit?.meta?.logo || undefined,
           icon: COMPOSIO_APP_ICONS[slug],
           categories: toolkit?.meta?.categories?.map(category => category.name) ?? [],
-          isConnected: Boolean(connectedAccountId),
+          requiresConnection,
+          // Toolkits that need no login are always ready; others are ready once an account is connected.
+          isConnected: !requiresConnection || Boolean(connectedAccountId),
           connectedAccountId,
           eventCount: entry.triggers.length,
         };
@@ -92,6 +90,7 @@ export default defineEventHandler(async (event) => {
         const slug = toolkit.slug;
         const slugLower = slug.toLowerCase();
         const connectedAccountId = activeConnectionsMap.get(slugLower);
+        const requiresConnection = !(toolkit.no_auth || toolkit.auth_schemes?.includes("NO_AUTH"));
 
         toolkits.set(slugLower, {
           slug,
@@ -100,7 +99,8 @@ export default defineEventHandler(async (event) => {
           logo: toolkit.meta?.logo || undefined,
           icon: COMPOSIO_APP_ICONS[slugLower],
           categories: toolkit.meta?.categories?.map(category => category.name) ?? [],
-          isConnected: Boolean(connectedAccountId),
+          requiresConnection,
+          isConnected: !requiresConnection || Boolean(connectedAccountId),
           connectedAccountId,
         });
       }
