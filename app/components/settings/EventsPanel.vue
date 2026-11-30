@@ -126,11 +126,13 @@ watch(selectedType, async (slug) => {
     selectedTypeDetail.value = found;
     if (found.config && Object.keys(found.config).length > 0) {
       // If config schema exists, pre-fill template
-      const template: Record<string, string> = {};
-      const properties = (found.config as { properties?: Record<string, unknown> }).properties;
+      // Start from the schema's own defaults. Fields without a default stay out, so the
+      // JSON never carries blank strings where Composio expects a number, list, or flag.
+      const template: Record<string, unknown> = {};
+      const properties = (found.config as { properties?: Record<string, { default?: unknown }> }).properties;
       if (properties) {
-        for (const key of Object.keys(properties)) {
-          template[key] = "";
+        for (const [key, field] of Object.entries(properties)) {
+          if (field?.default !== undefined) template[key] = field.default;
         }
       }
       triggerConfig.value = JSON.stringify(template, null, 2);
@@ -146,7 +148,10 @@ async function enableTrigger() {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new TypeError("Expected a JSON object");
     }
-    config = parsed as Record<string, unknown>;
+    // Blank strings are never valid values here, so drop them before sending.
+    config = Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>).filter(([, value]) => value !== "" && value !== null),
+    );
   } catch {
     toast.add({
       title: "Invalid event settings",
@@ -186,9 +191,12 @@ async function enableTrigger() {
     });
     await loadApp(selectedApp.value);
   } catch (err) {
+    const reason = (err as { data?: { statusMessage?: string }; statusMessage?: string })?.data?.statusMessage
+      ?? (err as { statusMessage?: string })?.statusMessage
+      ?? (err instanceof Error ? err.message : "Try again later");
     toast.add({
       title: "Could not enable event",
-      description: err instanceof Error ? err.message : "Try again later",
+      description: reason,
       color: "error",
     });
   } finally {
