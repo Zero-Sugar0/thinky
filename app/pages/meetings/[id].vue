@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
     <template #body>
       <div
         v-if="meeting"
-        class="p-3 sm:p-6 space-y-4 sm:space-y-6 max-w-4xl mx-auto pt-[calc(var(--ui-header-height,3.5rem)+1rem)] sm:pt-6"
+        class="dashboard-page-content max-w-4xl space-y-5 pt-[calc(var(--ui-header-height,3.5rem)+1rem)] sm:pt-6"
       >
         <!-- Header Info Card -->
         <div class="rounded-xl border border-default/70 bg-elevated/40 p-4 sm:p-5 space-y-2.5">

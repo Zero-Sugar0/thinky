@@ -69,12 +69,12 @@ const quickChats = [
     <template #body>
       <ChatUpdates />
       <div class="flex flex-1">
-        <UContainer class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5 px-3 py-8 sm:px-4">
-          <div class="space-y-1">
-            <p class="text-[13px] leading-5 text-muted">
-              Thinky
+        <UContainer class="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-7 px-4 py-8 sm:px-6">
+          <div class="space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              Thinky · Personal assistant
             </p>
-            <h1 class="text-balance text-2xl font-medium text-highlighted sm:text-[1.75rem]">
+            <h1 class="text-balance text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">
               {{ greeting }}
             </h1>
             <p class="text-pretty text-[13px] leading-5 text-muted">

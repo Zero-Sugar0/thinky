@@ -161,7 +161,7 @@ const showThinking = computed(
         :suffix="getVisibleToolTeam(part)"
         :streaming="isToolStreaming(part)"
         chevron="leading"
-        :default-open="part.state === 'approval-requested' || part.state === 'approval-responded'"
+        :default-open="part.state === 'approval-requested'"
         class="chat-tool-step"
       >
         <AgentInputRequest
@@ -200,7 +200,7 @@ const showThinking = computed(
     <template v-else-if="isTextUIPart(part)">
       <div
         v-if="message.role === 'assistant'"
-        class="chat-prose chat-assistant-copy relative min-w-0 max-w-full text-sm leading-relaxed text-default [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-primary/40 [&_a:hover]:decoration-primary [&_code]:text-[0.85em]"
+        class="chat-prose chat-assistant-copy relative min-w-0 max-w-full text-[0.9375rem] leading-7 text-default [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-primary/40 [&_a:hover]:decoration-primary [&_code]:text-[0.85em]"
       >
         <ChatComark
           :key="isPartStreaming(part) ? `${message.id}-text-${part.text.length}` : `${message.id}-text-${index}`"
@@ -215,7 +215,7 @@ const showThinking = computed(
       </div>
         <div
           v-else
-          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(100%,36rem)] rounded-xl border border-default bg-elevated px-3 py-2 text-sm leading-relaxed text-highlighted [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
+          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(100%,38rem)] rounded-2xl border border-default/80 bg-elevated/80 px-4 py-3 text-[0.9375rem] leading-6 text-highlighted [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
         >
           <ChatComark
             :value="part.text"
