@@ -67,6 +67,7 @@ const quickChats = [
     </template>
 
     <template #body>
+      <ChatUpdates />
       <div class="flex flex-1">
         <UContainer class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5 px-3 py-8 sm:px-4">
           <div class="space-y-1">

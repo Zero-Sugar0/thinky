@@ -28,4 +28,6 @@ export const agentNotifications = pgTable("agent_notifications", {
   deliveredTo: text("delivered_to").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   sentAt: timestamp("sent_at"),
+  /** Set when the owner dismisses a chat update. Chat updates stay in the chat until then. */
+  readAt: timestamp("read_at"),
 }, table => [index("agent_notifications_status_idx").on(table.status, table.createdAt)]);

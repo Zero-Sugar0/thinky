@@ -1,0 +1,1 @@
+ALTER TABLE "agent_notifications" ADD COLUMN "read_at" timestamp;
