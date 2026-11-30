@@ -137,7 +137,7 @@ const showThinking = computed(
         :active="Boolean(isLast && isBusy)"
       />
       <ChatToolCamofoxScreenshot
-        v-if="getToolName(part) === 'camofox_screenshot'"
+        v-else-if="getToolName(part) === 'camofox_screenshot'"
         :invocation="part as CamofoxScreenshotUIToolInvocation"
       />
       <ChatToolWeather
@@ -173,12 +173,12 @@ const showThinking = computed(
 
         <pre
           v-if="part.input && (!isDynamicToolUIPart(part) || shouldShowToolInput(part as EveDynamicToolPart))"
-          class="overflow-x-auto rounded-md bg-muted p-2 text-xs"
+          class="max-h-40 max-w-full overflow-auto rounded-md border border-default/60 bg-muted/70 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
         >{{ JSON.stringify(part.input, null, 2) }}</pre>
 
         <pre
           v-if="part.output || part.errorText"
-          class="overflow-x-auto rounded-md bg-muted p-2 text-xs"
+          class="max-h-48 max-w-full overflow-auto rounded-md border border-default/60 bg-muted/70 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
           :class="part.errorText ? 'text-error' : ''"
         >{{ part.errorText ?? JSON.stringify(part.output, null, 2) }}</pre>
       </UChatTool>
@@ -200,7 +200,7 @@ const showThinking = computed(
     <template v-else-if="isTextUIPart(part)">
       <div
         v-if="message.role === 'assistant'"
-        class="chat-prose chat-assistant-copy relative min-w-0 max-w-full text-[13px] leading-[1.4] text-default [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-primary/40 [&_a:hover]:decoration-primary [&_code]:text-[0.85em]"
+        class="chat-prose chat-assistant-copy relative min-w-0 max-w-full text-sm leading-relaxed text-default [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-primary/40 [&_a:hover]:decoration-primary [&_code]:text-[0.85em]"
       >
         <ChatComark
           :key="isPartStreaming(part) ? `${message.id}-text-${part.text.length}` : `${message.id}-text-${index}`"
@@ -215,7 +215,7 @@ const showThinking = computed(
       </div>
         <div
           v-else
-          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(100%,32rem)] rounded-xl border border-default bg-elevated px-3 py-2 text-[13px] leading-[1.4] text-highlighted [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
+          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(100%,36rem)] rounded-xl border border-default bg-elevated px-3 py-2 text-sm leading-relaxed text-highlighted [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
         >
           <ChatComark
             :value="part.text"

@@ -316,3 +316,17 @@ html.dark .shiki span {
   margin-top: 0.15rem;
   margin-bottom: 0.15rem;
 }
+
+.chat-tool-step {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--ui-bg-elevated) 36%, transparent);
+}
+
+.chat-tool-step :where(pre) {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

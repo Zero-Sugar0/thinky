@@ -18,9 +18,11 @@ interface ActivityResponse {
   controls: { proactiveEnabled: boolean; proactiveFrequency: string | null; proactiveChannel: string | null };
 }
 
-const { data, refresh } = await useFetch<ActivityResponse>("/api/activity");
+const { data, refresh, pending, error } = await useFetch<ActivityResponse>("/api/activity");
 
-const formatTime = (value: number | null) => (value ? new Date(value).toLocaleString() : "");
+const formatTime = (value: number | null) => (value
+  ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
+  : "");
 
 let timer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
@@ -39,18 +41,51 @@ onBeforeUnmount(() => clearInterval(timer));
       <AppNavbar />
     </template>
     <template #body>
-      <div class="mx-auto w-full max-w-4xl space-y-8 px-3 pb-8 pt-[calc(var(--ui-header-height,3.5rem)+1.5rem)] sm:px-6 sm:pb-12 sm:pt-[calc(var(--ui-header-height,3.5rem)+2rem)]">
-        <header>
-          <h1 class="text-lg font-semibold tracking-tight text-highlighted sm:text-xl">
-            Activity
-          </h1>
-          <p class="mt-1 text-sm text-muted">
-            What Thinky is tracking, what it has done for you, and what needs your decision.
-          </p>
+      <div class="mx-auto w-full max-w-5xl space-y-4 px-3 pb-8 pt-[calc(var(--ui-header-height,3.5rem)+1.25rem)] sm:px-5 sm:pb-10 sm:pt-[calc(var(--ui-header-height,3.5rem)+1.5rem)]">
+        <header class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Your workspace
+            </p>
+            <h1 class="mt-1 text-lg font-semibold tracking-tight text-highlighted sm:text-xl">
+              Activity
+            </h1>
+            <p class="mt-1 max-w-xl text-sm leading-5 text-muted">
+              What Thinky is tracking, what it has done for you, and what needs your decision.
+            </p>
+          </div>
+          <UButton
+            icon="i-lucide-refresh-cw"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="Refresh activity"
+            title="Refresh activity"
+            :loading="pending"
+            @click="refresh()"
+          />
         </header>
 
-        <section class="space-y-3">
-          <h2 class="text-sm font-semibold text-highlighted">
+        <UAlert
+          v-if="error"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          title="Could not load activity"
+          description="Try refreshing the panel in a moment."
+          role="alert"
+        />
+        <div
+          v-else-if="pending && !data"
+          class="flex min-h-40 items-center justify-center gap-2 text-sm text-muted"
+          role="status"
+        >
+          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" aria-hidden="true" />
+          Loading activity…
+        </div>
+        <div v-else class="grid gap-3 sm:grid-cols-2">
+          <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:col-span-2 sm:p-4">
+            <h2 class="text-sm font-semibold text-highlighted">
             Waiting for you
           </h2>
           <p
@@ -66,7 +101,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <li
               v-for="entry in data.waiting"
               :key="entry.id"
-              class="rounded-lg border border-default/50 bg-elevated/20 p-3"
+              class="rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
             >
               <p class="text-sm font-medium text-highlighted">
                 {{ entry.title }}
@@ -75,7 +110,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 {{ entry.detail }}
               </p>
               <NuxtLink
-                to="/"
+                to="/chat"
                 class="mt-1 inline-block text-xs text-primary"
               >
                 Review in chat
@@ -84,7 +119,7 @@ onBeforeUnmount(() => clearInterval(timer));
           </ul>
         </section>
 
-        <section class="space-y-3">
+        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
           <h2 class="text-sm font-semibold text-highlighted">
             Watching
           </h2>
@@ -101,7 +136,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <li
               v-for="task in data.watching"
               :key="task.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-elevated/20 p-3"
+              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
             >
               <span class="text-sm text-highlighted">{{ task.title }}</span>
               <span class="shrink-0 font-mono text-[11px] text-muted">{{ formatTime(task.dueAt) }}</span>
@@ -109,7 +144,7 @@ onBeforeUnmount(() => clearInterval(timer));
           </ul>
         </section>
 
-        <section class="space-y-3">
+        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
           <h2 class="text-sm font-semibold text-highlighted">
             Done on your behalf
           </h2>
@@ -126,7 +161,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <li
               v-for="entry in data.done"
               :key="entry.id"
-              class="rounded-lg border border-default/50 bg-elevated/20 p-3"
+              class="rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
             >
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-medium text-highlighted">{{ entry.title }}</span>
@@ -139,7 +174,7 @@ onBeforeUnmount(() => clearInterval(timer));
           </ol>
         </section>
 
-        <section class="space-y-3">
+        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
           <h2 class="text-sm font-semibold text-highlighted">
             Events received
           </h2>
@@ -156,7 +191,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <li
               v-for="entry in data.events"
               :key="entry.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-elevated/20 p-3"
+              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
             >
               <span class="text-sm text-highlighted">{{ entry.title }}</span>
               <span class="shrink-0 font-mono text-[11px] text-muted">{{ formatTime(entry.createdAt) }}</span>
@@ -164,7 +199,7 @@ onBeforeUnmount(() => clearInterval(timer));
           </ol>
         </section>
 
-        <section class="space-y-3">
+        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
           <h2 class="text-sm font-semibold text-highlighted">
             Controls
           </h2>
@@ -183,7 +218,8 @@ onBeforeUnmount(() => clearInterval(timer));
               Change in settings
             </NuxtLink>
           </div>
-        </section>
+          </section>
+        </div>
       </div>
     </template>
   </UDashboardPanel>
