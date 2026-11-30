@@ -2,6 +2,13 @@ import { resolve } from "node:path";
 
 const privateNoStore = { "cache-control": "private, no-store" } as const;
 const noStore = { "cache-control": "no-store" } as const;
+const securityHeaders = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=63072000",
+  "x-frame-options": "SAMEORIGIN",
+  "permissions-policy": "camera=(), microphone=(self), geolocation=()",
+} as const;
 
 export default defineNuxtConfig({
   modules: ["@nuxt/ui", "@nuxt/eslint", "@comark/nuxt", "eve/nuxt", "@nuxthub/core", "@vercel/analytics"],
@@ -13,6 +20,7 @@ export default defineNuxtConfig({
     viewTransition: true,
   },
   routeRules: {
+    "/**": { headers: securityHeaders },
     "/login": { prerender: true },
     "/": { ssr: true, headers: privateNoStore },
     "/chat/**": { ssr: true, headers: privateNoStore },
@@ -26,6 +34,7 @@ export default defineNuxtConfig({
     "/api/memory": { headers: privateNoStore },
     "/api/memory/**": { headers: privateNoStore },
     "/api/connectors": { headers: privateNoStore },
+    "/api/messaging-channels": { headers: privateNoStore },
     "/api/slack/**": { headers: privateNoStore },
     "/api/integrations/**": { headers: privateNoStore },
     "/eve/v1/**": { headers: noStore },

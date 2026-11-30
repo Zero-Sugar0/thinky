@@ -154,6 +154,32 @@
     );
 }
 
+.chat-workspace {
+  background:
+    radial-gradient(
+      ellipse 72% 34% at 50% 0%,
+      color-mix(in oklab, var(--thinky-accent) 10%, transparent),
+      transparent 78%
+    ),
+    var(--ui-bg);
+}
+
+.chat-workspace :where(textarea, input, button, [contenteditable="true"]):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--thinky-accent) 72%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-workspace *,
+  .chat-workspace *::before,
+  .chat-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 html.dark .shiki span {
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
@@ -168,7 +194,20 @@ html.dark .shiki span {
   max-width: 100%;
   font-size: 0.9375rem;
   line-height: 1.75;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.chat-prose :where(.katex-display) {
+  max-width: 100%;
+  margin: 1.1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0 0.45rem;
+}
+
+.chat-prose :where(.katex) {
+  font-size: 1.02em;
 }
 
 .chat-prose :where(p) { margin: 0.75rem 0; }
@@ -256,9 +295,9 @@ html.dark .shiki span {
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--ui-border) 75%, transparent);
-  border-radius: 0.85rem;
-  background: color-mix(in oklab, var(--ui-bg-elevated) 42%, transparent);
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
 }
 .chat-tool-step :where(pre) {
   max-width: 100%;
@@ -266,6 +305,7 @@ html.dark .shiki span {
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border: 0;
   border-radius: 0.65rem;
 }
 

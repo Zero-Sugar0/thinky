@@ -1,10 +1,17 @@
 import math, { Math } from "@comark/nuxt/plugins/math";
 import highlight from "@comark/nuxt/plugins/highlight";
+import bash from "@shikijs/langs/bash";
 import html from "@shikijs/langs/html";
+import javascript from "@shikijs/langs/javascript";
+import json from "@shikijs/langs/json";
+import latex from "@shikijs/langs/latex";
+import markdown from "@shikijs/langs/markdown";
 import css from "@shikijs/langs/css";
 import python from "@shikijs/langs/python";
 import sql from "@shikijs/langs/sql";
 import go from "@shikijs/langs/go";
+import typescript from "@shikijs/langs/typescript";
+import yaml from "@shikijs/langs/yaml";
 import rust from "@shikijs/langs/rust";
 import java from "@shikijs/langs/java";
 import c from "@shikijs/langs/c";
@@ -34,6 +41,13 @@ export default defineMarkdownComponent({
       languages: [
         html,
         css,
+        javascript,
+        typescript,
+        bash,
+        json,
+        yaml,
+        markdown,
+        latex,
         python,
         sql,
         go,

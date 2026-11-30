@@ -10,18 +10,27 @@ import { clearTurnFailure, recordTurnFailure, turnFailure } from "~/composables/
 /** The four statuses the Nuxt UI chat components understand. */
 export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
 
-function lastUserMessageText(data: EveMessageData) {
+function lastUserMessageContent(data: EveMessageData): Exclude<UserContent, string> | undefined {
   for (let index = data.messages.length - 1; index >= 0; index -= 1) {
     const message = data.messages[index];
     if (message?.role !== "user") continue;
 
-    const text = message.parts
-      .filter(part => part.type === "text")
-      .map(part => part.text)
-      .join("\n")
-      .trim();
+    const content: Exclude<UserContent, string> = [];
+    for (const part of message.parts) {
+      if (part.type === "text" && part.text.trim()) {
+        content.push({ type: "text", text: part.text });
+      }
+      else if (part.type === "file" && part.url) {
+        content.push({
+          type: "file",
+          data: part.url,
+          mediaType: part.mediaType,
+          filename: part.filename,
+        });
+      }
+    }
 
-    if (text) return text;
+    if (content.length > 0) return content;
   }
 }
 
@@ -108,18 +117,24 @@ export function useChatSession(thread: ThreadRecord) {
     }
   }
 
-  async function send(text: string, attachment?: { data: string; mediaType: string; filename: string }) {
+  async function send(text: string, attachments: { data: string; mediaType: string; filename: string }[] = []) {
     const trimmed = text.trim();
-    if (!trimmed && !attachment) return;
+    if (!trimmed && attachments.length === 0) return;
 
     cancelError.value = undefined;
     clearTurnFailure(chatId);
-    await whenSendable(trimmed || attachment?.filename);
+    const queuedLabel = trimmed || attachments.map(file => file.filename).join(", ");
+    await whenSendable(queuedLabel);
 
-    const content: UserContent = attachment
+    const content: UserContent = attachments.length > 0
       ? [
           ...(trimmed ? [{ type: "text" as const, text: trimmed }] : []),
-          { type: "file" as const, data: attachment.data, mediaType: attachment.mediaType, filename: attachment.filename },
+          ...attachments.map(file => ({
+            type: "file" as const,
+            data: file.data,
+            mediaType: file.mediaType,
+            filename: file.filename,
+          })),
         ]
       : trimmed;
 
@@ -136,13 +151,16 @@ export function useChatSession(thread: ThreadRecord) {
   async function retry() {
     if (isBusy.value) return;
 
-    const text = lastUserMessageText(agent.data.value);
-    if (!text) return;
+    const content = lastUserMessageContent(agent.data.value);
+    if (!content) return;
 
     cancelError.value = undefined;
     clearTurnFailure(chatId);
-    await whenSendable(text);
-    await agent.send(text);
+    const queuedLabel = content
+      .map(part => part.type === "text" ? part.text : part.type === "file" ? part.filename ?? "Attached file" : "Image attachment")
+      .join(" ");
+    await whenSendable(queuedLabel);
+    await agent.send(content);
   }
 
   async function cancel() {
