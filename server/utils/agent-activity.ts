@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
 
-export type ActivityKind = "action" | "event" | "reminder" | "notification" | "proposal";
+export type ActivityKind = "action" | "event" | "reminder" | "notification" | "proposal" | "review";
 
 export interface ActivityEntry {
   id: string;
@@ -13,9 +13,15 @@ export interface ActivityEntry {
   detail: string;
   externalLogId: string | null;
   createdAt: number;
+  tag: string;
 }
 
 /** Records one thing the agent did, received, or is waiting on. Never throws: logging must not break the caller. */
+export function activityTag(id: string): string {
+  return id.replace(/-/g, "").slice(0, 6).toUpperCase();
+}
+
+/** Records one thing the agent did, received, or is waiting on. Returns the id, or null if logging failed. */
 export async function recordActivity(input: {
   userId: string;
   kind: ActivityKind;
@@ -25,10 +31,12 @@ export async function recordActivity(input: {
   title: string;
   detail?: string;
   externalLogId?: string | null;
-}): Promise<void> {
+  payload?: unknown;
+}): Promise<string | null> {
+  const id = crypto.randomUUID();
   try {
     await db.insert(schema.agentActivity).values({
-      id: crypto.randomUUID(),
+      id,
       userId: input.userId,
       kind: input.kind,
       status: input.status,
@@ -37,10 +45,13 @@ export async function recordActivity(input: {
       title: input.title.slice(0, 200),
       detail: (input.detail ?? "").slice(0, 1000),
       externalLogId: input.externalLogId ?? null,
+      payload: input.payload === undefined ? null : JSON.stringify(input.payload),
     });
+    return id;
   }
   catch (error) {
     console.error("[agent-activity] failed to record:", error);
+    return null;
   }
 }
 
@@ -61,5 +72,6 @@ export async function listActivityForUser(userId: string, kinds: ActivityKind[],
     detail: row.detail,
     externalLogId: row.externalLogId,
     createdAt: row.createdAt.getTime(),
+    tag: activityTag(row.id),
   }));
 }

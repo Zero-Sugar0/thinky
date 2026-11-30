@@ -1,6 +1,8 @@
 import { getComposioClient, isComposioConfigured } from "~~/server/utils/composio";
 import { recordComposioSignal } from "~~/server/utils/signals";
 import { recordActivity } from "~~/server/utils/agent-activity";
+import { reviewConnectedEvent } from "~~/server/utils/background-review";
+import { getProfileForUser } from "~~/server/utils/profile";
 
 export default defineEventHandler(async (event) => {
   if (!isComposioConfigured()) throw createError({ statusCode: 503, statusMessage: "Composio is not configured" });
@@ -44,6 +46,21 @@ export default defineEventHandler(async (event) => {
         title: `${normalizedPayload.toolkitSlug}: ${normalizedPayload.triggerSlug}`,
         externalLogId: normalizedPayload.id ?? null,
       });
+
+      // Let the agent look at what changed and decide whether the owner needs to know.
+      const profile = await getProfileForUser(normalizedPayload.userId);
+      if (profile && profile.proactiveEnabled) {
+        const review = reviewConnectedEvent({
+          userId: normalizedPayload.userId,
+          toolkit: normalizedPayload.toolkitSlug,
+          trigger: normalizedPayload.triggerSlug,
+          channelPref: profile.proactiveChannel,
+        }).catch(error => console.warn("[composio] event review failed", error instanceof Error ? error.message : error));
+
+        if (typeof event.waitUntil === "function") {
+          event.waitUntil(review);
+        }
+      }
     }
 
     return {
