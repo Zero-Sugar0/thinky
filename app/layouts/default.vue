@@ -89,6 +89,11 @@ defineShortcuts({
               onSelect: () => startNewChat(),
             },
             {
+              label: 'Activity',
+              icon: 'i-lucide-activity',
+              to: '/activity',
+            },
+            {
               label: 'Meetings',
               icon: 'i-lucide-video',
               to: '/meetings',

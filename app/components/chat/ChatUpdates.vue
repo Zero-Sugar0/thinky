@@ -36,12 +36,12 @@ async function dismiss(id: string) {
 <template>
   <div
     v-if="updates.length"
-    class="mx-auto w-full max-w-3xl min-w-0 space-y-2 px-3 pt-3 sm:px-6"
+    class="mx-auto w-full max-w-3xl min-w-0 space-y-1.5 px-3 pt-3 sm:px-4"
   >
     <article
       v-for="update in updates"
       :key="update.id"
-      class="rounded-xl border border-default bg-elevated/30 p-3"
+      class="rounded-lg border border-default/70 bg-elevated/40 px-3 py-2.5 shadow-sm shadow-black/5"
     >
       <div class="flex items-center justify-between gap-2">
         <p class="text-[11px] text-muted">

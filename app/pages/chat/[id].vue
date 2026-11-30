@@ -228,8 +228,8 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
               side: 'left',
               variant: 'naked',
               ui: {
-                container: 'me-auto flex w-full min-w-0 max-w-2xl items-start gap-2 pb-2',
-                content: 'w-full min-w-0 space-y-1 text-[13px] leading-snug',
+                container: 'me-auto flex w-full min-w-0 max-w-2xl items-start gap-2 pb-1.5',
+                content: 'w-full min-w-0 space-y-1 text-sm leading-relaxed',
                 body: 'w-full min-w-0',
               },
             }"
