@@ -18,6 +18,7 @@ export function isComposioConfigured(): boolean {
 }
 
 export interface ComposioAppSummary {
+  requiresConnection?: boolean;
   slug: string;
   name: string;
   description: string;

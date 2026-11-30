@@ -313,11 +313,17 @@ onMounted(async () => {
                             {{ app.name }}
                           </h2>
                           <span
-                            v-if="app.isConnected"
+                            v-if="app.isConnected && app.requiresConnection !== false"
                             class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.2 text-[9px] font-medium text-emerald-500 sm:text-[10px]"
                           >
                             <span class="size-1 rounded-full bg-emerald-500 sm:size-1.5" />
                             Connected
+                          </span>
+                          <span
+                            v-else-if="app.requiresConnection === false"
+                            class="inline-flex items-center gap-1 rounded-full bg-elevated px-1.5 py-0.2 text-[9px] font-medium text-muted sm:text-[10px]"
+                          >
+                            No account needed
                           </span>
                         </div>
                         <p class="truncate text-[11px] text-muted sm:text-xs">

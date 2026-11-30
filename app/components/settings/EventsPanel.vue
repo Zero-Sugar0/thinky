@@ -372,7 +372,7 @@ async function connectCurrentApp() {
               class="truncate text-[10px]"
               :class="app.isConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'"
             >
-              {{ app.isConnected ? "Connected" : "Not connected" }} · {{ app.eventCount ?? 0 }} events
+              {{ app.requiresConnection === false ? "No account needed" : app.isConnected ? "Connected" : "Not connected" }} · {{ app.eventCount ?? 0 }} events
             </p>
           </div>
 
@@ -456,7 +456,7 @@ async function connectCurrentApp() {
 
         <!-- Warning if unconnected -->
         <div
-          v-if="!selectedApp.isConnected"
+          v-if="!selectedApp.isConnected && selectedApp.requiresConnection !== false"
           class="mb-4 rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 p-3.5 text-xs text-amber-600 dark:text-amber-400"
         >
           <div class="flex items-start gap-2.5">
