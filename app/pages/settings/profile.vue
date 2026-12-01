@@ -134,7 +134,7 @@ function resetForm() {
         >
           <SettingsSection
             title="Profile"
-            description="How Thinky identifies you across web, Slack, and iMessage."
+            description="How Thinky identifies you across web, Slack, Telegram, WhatsApp, and iMessage."
           >
             <SettingsRow
               label="Name"
@@ -158,7 +158,7 @@ function resetForm() {
 
             <SettingsRow
               label="Phone"
-              description="Your E.164 number, so Thinky recognises you when you text it."
+              description="Your international-format number, used to match your WhatsApp chat and recognize you across channels."
             >
               <ProfilePhoneInput
                 v-model="form.phoneNumber"

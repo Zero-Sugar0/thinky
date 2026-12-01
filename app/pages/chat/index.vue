@@ -84,7 +84,7 @@ const quickChats = [
 
           <UChatPrompt
             v-model="input"
-            class="[view-transition-name:chat-prompt]"
+            class="chat-composer [view-transition-name:chat-prompt]"
             variant="subtle"
             :ui="{ base: 'px-1.5' }"
             @submit="onSubmit"

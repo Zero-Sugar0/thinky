@@ -33,8 +33,15 @@ const TITLE_BY_ADAPTER = {
 } as const;
 
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
-const ACCOUNT_LINK_HELP =
-  "This account is not linked to Thinky yet. Link it in Settings → Integrations to use your profile, memory, and connected services.";
+function accountLinkHelp(adapterName: string) {
+  if (adapterName === "whatsapp") {
+    return "This WhatsApp number is not linked to Thinky yet. Add the same number in Settings → Profile to use your profile, memory, and connected services.";
+  }
+  if (adapterName === "telegram") {
+    return "This Telegram account is not linked to Thinky yet. Generate a Telegram link code in Settings → Integrations and send it to your Thinky bot.";
+  }
+  return "This Slack account is not linked to Thinky yet. Generate a Slack link code in Settings → Integrations and send it to Thinky.";
+}
 
 function verifySlackWebhook(request: Request, rawBody: string): boolean {
   const signingSecret = process.env.SLACK_SIGNING_SECRET?.trim();
@@ -357,7 +364,7 @@ async function handleInbound(thread: Thread, message: Message): Promise<void> {
   }
 
   if (!auth) {
-    const linkContext = `${ACCOUNT_LINK_HELP}\n\nTreat the following as the user's message:`;
+    const linkContext = `${accountLinkHelp(adapterName)}\n\nTreat the following as the user's message:`;
     content = typeof content === "string"
       ? `${linkContext}\n${content}`
       : [{ type: "text", text: linkContext }, ...content];
