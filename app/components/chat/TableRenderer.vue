@@ -133,7 +133,7 @@ function downloadCsv() {
 <template>
   <div
     ref="tableContainerRef"
-    class="group/table relative my-4 overflow-hidden rounded-xl border border-default bg-elevated/20 shadow-xs"
+    class="chat-table-card group/table relative my-4 overflow-hidden rounded-xl border border-default bg-elevated/20 shadow-xs"
   >
     <!-- Table Header Toolbar -->
     <div class="flex items-center justify-between border-b border-default bg-elevated/40 px-3 py-1.5 text-xs text-muted">

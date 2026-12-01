@@ -157,11 +157,28 @@
 .chat-workspace {
   background:
     radial-gradient(
-      ellipse 72% 34% at 50% 0%,
-      color-mix(in oklab, var(--thinky-accent) 10%, transparent),
+      ellipse 86% 42% at 7% -8%,
+      color-mix(in oklab, var(--thinky-accent) 18%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 48% 34% at 100% 100%,
+      color-mix(in oklab, var(--thinky-accent) 7%, transparent),
       transparent 78%
     ),
     var(--ui-bg);
+}
+
+.chat-composer {
+  border: 1px solid color-mix(in oklab, var(--thinky-accent) 28%, var(--ui-border));
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--ui-bg-elevated) 90%, transparent);
+  box-shadow: 0 16px 46px -30px color-mix(in oklab, var(--thinky-accent) 48%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.chat-composer:focus-within {
+  border-color: color-mix(in oklab, var(--thinky-accent) 58%, var(--ui-border));
 }
 
 .chat-workspace :where(textarea, input, button, [contenteditable="true"]):focus-visible {
@@ -265,6 +282,17 @@ html.dark .shiki span {
   border-radius: 0.85rem;
   object-fit: contain;
 }
+.chat-table-card {
+  border-color: color-mix(in oklab, var(--thinky-accent) 18%, var(--ui-border));
+  background: color-mix(in oklab, var(--ui-bg-elevated) 74%, transparent);
+}
+.mermaid-output svg {
+  display: block;
+  width: 100%;
+  max-width: 52rem;
+  height: auto;
+  margin-inline: auto;
+}
 .chat-prose :where(table) {
   display: block;
   max-width: 100%;
@@ -288,16 +316,21 @@ html.dark .shiki span {
 .chat-prose :where(a) { text-underline-offset: 3px; overflow-wrap: anywhere; }
 .chat-prose :where(figure) { max-width: 100%; margin: 1rem 0; }
 .chat-prose :where(figcaption) { margin-top: 0.5rem; color: var(--ui-text-muted); font-size: 0.8rem; }
-.chat-user-bubble { width: fit-content; max-width: min(100%, 38rem); }
+.chat-user-bubble {
+  width: fit-content;
+  max-width: min(100%, 38rem);
+  border-color: color-mix(in oklab, var(--thinky-accent) 24%, var(--ui-border));
+  border-radius: 0.85rem;
+}
 .chat-user-bubble :where(p) { margin: 0.2rem 0; }
 .chat-tool-step {
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 0 !important;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid color-mix(in oklab, var(--thinky-accent) 18%, var(--ui-border)) !important;
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--ui-bg-elevated) 72%, transparent);
 }
 .chat-tool-step :where(pre) {
   max-width: 100%;

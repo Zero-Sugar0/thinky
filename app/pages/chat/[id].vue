@@ -352,7 +352,7 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
             v-model="input"
             :error="chatError"
             variant="subtle"
-            class="sticky bottom-1 z-10 rounded-2xl shadow-lg shadow-black/5 [view-transition-name:chat-prompt]"
+            class="chat-composer sticky bottom-1 z-10 [view-transition-name:chat-prompt]"
             :ui="{ base: 'px-1.5' }"
             @submit="handleSubmit"
           >

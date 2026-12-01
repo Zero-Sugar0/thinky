@@ -1,7 +1,7 @@
 import { requireSessionUserId } from "~~/server/utils/session";
 
-function configured(...variables: string[]) {
-  return variables.every((name) => Boolean(process.env[name]?.trim()));
+function missingVariables(...variables: string[]) {
+  return variables.filter(name => !process.env[name]?.trim());
 }
 
 export default defineEventHandler(async (event) => {
@@ -14,24 +14,33 @@ export default defineEventHandler(async (event) => {
         id: "slack",
         name: "Slack",
         path: "/eve/v1/slack",
-        configured: configured("SLACK_BOT_TOKEN", "SLACK_SIGNING_SECRET"),
+        missingVariables: missingVariables("SLACK_BOT_TOKEN", "SLACK_SIGNING_SECRET"),
+        configured: missingVariables("SLACK_BOT_TOKEN", "SLACK_SIGNING_SECRET").length === 0,
       },
       {
         id: "telegram",
         name: "Telegram",
         path: "/eve/v1/telegram",
-        configured: configured("TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET_TOKEN"),
+        botUsername: process.env.TELEGRAM_BOT_USERNAME?.trim() || null,
+        missingVariables: missingVariables("TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET_TOKEN"),
+        configured: missingVariables("TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET_TOKEN").length === 0,
       },
       {
         id: "whatsapp",
         name: "WhatsApp",
         path: "/eve/v1/whatsapp",
-        configured: configured(
+        missingVariables: missingVariables(
           "WHATSAPP_ACCESS_TOKEN",
           "WHATSAPP_APP_SECRET",
           "WHATSAPP_PHONE_NUMBER_ID",
           "WHATSAPP_VERIFY_TOKEN",
         ),
+        configured: missingVariables(
+          "WHATSAPP_ACCESS_TOKEN",
+          "WHATSAPP_APP_SECRET",
+          "WHATSAPP_PHONE_NUMBER_ID",
+          "WHATSAPP_VERIFY_TOKEN",
+        ).length === 0,
       },
     ],
   };

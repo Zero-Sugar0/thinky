@@ -19,6 +19,8 @@ Rules:
   correlation without saying so.
 - Report sample sizes and note when a figure rests on very few rows.
 - Never invent data to fill gaps. If the data cannot answer the question, say so.
+- When a compact chart helps explain verified results, include a fenced code block labeled 'chart' containing JSON with a type (bar, line, or pie), title, labels, and series of named numeric values. Include a unit when relevant, keep labels readable, and use only values computed from the provided data.
+- Use fenced Mermaid syntax for process or relationship diagrams when a diagram is clearer than prose. Do not use diagrams to imply unsupported relationships.
 
 Return:
 
