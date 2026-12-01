@@ -200,7 +200,7 @@ function resetForm() {
                 placeholder="Search timezone…"
                 icon="i-lucide-globe"
                 class="w-full sm:w-48"
-                :ui="{ content: 'min-w-(--reka-combobox-trigger-width)' }"
+                :ui="{ content: 'w-[min(22rem,calc(100vw-2rem))] min-w-(--reka-combobox-trigger-width) max-w-[calc(100vw-2rem)]', item: 'min-w-0', itemLabel: 'whitespace-normal break-words', itemDescription: 'whitespace-normal break-words' }"
               />
             </SettingsRow>
 
@@ -248,7 +248,8 @@ function resetForm() {
                 label-key="label"
                 description-key="description"
                 placeholder="Select frequency…"
-                class="w-full sm:w-60"
+                class="w-full min-w-0 sm:w-60"
+                :ui="{ content: 'w-[min(22rem,calc(100vw-2rem))] min-w-(--reka-combobox-trigger-width) max-w-[calc(100vw-2rem)]', item: 'min-w-0', itemLabel: 'whitespace-normal break-words', itemDescription: 'whitespace-normal break-words' }"
               />
             </SettingsRow>
 
@@ -265,7 +266,8 @@ function resetForm() {
                 label-key="label"
                 description-key="description"
                 placeholder="Select channel…"
-                class="w-full sm:w-60"
+                class="w-full min-w-0 sm:w-60"
+                :ui="{ content: 'w-[min(22rem,calc(100vw-2rem))] min-w-(--reka-combobox-trigger-width) max-w-[calc(100vw-2rem)]', item: 'min-w-0', itemLabel: 'whitespace-normal break-words', itemDescription: 'whitespace-normal break-words' }"
               />
             </SettingsRow>
           </SettingsSection>

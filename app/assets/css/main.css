@@ -9,7 +9,7 @@
 :root {
   --ui-primary: #5263eb;
   --ui-container: var(--container-3xl);
-  --ui-radius: 0.8rem;
+  --ui-radius: 0.35rem;
   --thinky-accent: #5263eb;
   --thinky-accent-soft: color-mix(in oklab, #5263eb 12%, transparent);
   overscroll-behavior-y: none;
@@ -29,6 +29,10 @@
 * {
   scrollbar-width: thin;
   scrollbar-color: oklch(25% 0 0 / 0.5) transparent;
+}
+
+:where([class*="rounded-"]:not([class~="rounded-full"]):not([class~="rounded-none"])) {
+  border-radius: 0.35rem !important;
 }
 
 *::-webkit-scrollbar {
@@ -170,15 +174,35 @@
 }
 
 .chat-composer {
-  border: 1px solid color-mix(in oklab, var(--thinky-accent) 28%, var(--ui-border));
-  border-radius: 1rem;
-  background: color-mix(in oklab, var(--ui-bg-elevated) 90%, transparent);
-  box-shadow: 0 16px 46px -30px color-mix(in oklab, var(--thinky-accent) 48%, transparent);
-  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in oklab, var(--ui-border-accented) 78%, transparent);
+  border-radius: 1.2rem;
+  background: color-mix(in oklab, var(--ui-bg-accented) 86%, var(--ui-bg-elevated));
+  box-shadow: 0 12px 32px -26px rgb(0 0 0 / 0.45);
+  backdrop-filter: none;
 }
 
 .chat-composer:focus-within {
-  border-color: color-mix(in oklab, var(--thinky-accent) 58%, var(--ui-border));
+  border-color: color-mix(in oklab, var(--thinky-accent) 55%, var(--ui-border-accented));
+}
+
+.chat-composer [data-slot="body"] {
+  min-height: 3.5rem;
+  padding: 0.85rem 1rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.chat-composer [data-slot="body"]::placeholder {
+  color: var(--ui-text-dimmed);
+}
+
+.chat-composer [data-slot="footer"] {
+  gap: 0.35rem;
+  padding: 0 0.65rem 0.65rem;
+}
+
+.chat-composer [aria-label="Attach files"] {
+  order: -1;
 }
 
 .chat-workspace :where(textarea, input, button, [contenteditable="true"]):focus-visible {
@@ -328,9 +352,9 @@ html.dark .shiki span {
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--thinky-accent) 18%, var(--ui-border)) !important;
-  border-radius: 0.9rem;
-  background: color-mix(in oklab, var(--ui-bg-elevated) 72%, transparent);
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
 }
 .chat-tool-step :where(pre) {
   max-width: 100%;
@@ -339,7 +363,7 @@ html.dark .shiki span {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: 0;
 }
 
 @layer components {
