@@ -56,7 +56,8 @@ defineExpose({ focus: () => textareaRef.value?.focus() });
     class="w-full min-w-0"
     @submit="onSubmit"
   >
-    <div class="rounded-[1.35rem] border border-default/70 bg-elevated/40 p-1.5 shadow-sm shadow-black/5 transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 sm:p-2">
+    <!-- The whole box is the input: no inner border, and every control lives inside it. -->
+    <div class="flex flex-col overflow-hidden rounded-[1.5rem] border border-default bg-elevated/40 shadow-sm shadow-black/5 transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15">
       <slot name="attachments" />
 
       <textarea
@@ -65,27 +66,30 @@ defineExpose({ focus: () => textareaRef.value?.focus() });
         rows="1"
         :placeholder="placeholder"
         aria-label="Message"
-        class="block max-h-52 min-h-11 w-full resize-none rounded-2xl border border-default/70 bg-default px-3.5 py-2.5 text-[15px] leading-6 text-highlighted outline-none placeholder:text-dimmed focus:border-primary/60 focus:ring-2 focus:ring-primary/30 sm:px-4 sm:py-3"
+        class="block max-h-52 min-h-12 w-full resize-none bg-transparent px-4 pb-1 pt-3.5 text-[15px] leading-6 text-highlighted outline-none placeholder:text-dimmed"
         @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
         @keydown="onKeydown"
       />
 
-      <div class="mt-1.5 flex items-center justify-between gap-2 px-0.5">
-        <div class="flex min-w-0 items-center gap-1">
+      <div class="flex items-center justify-between gap-2 px-2 pb-2 pt-1">
+        <div class="flex min-w-0 items-center gap-0.5">
           <slot name="actions" />
         </div>
-        <button
-          type="submit"
-          :aria-label="busy ? 'Stop response' : 'Send message'"
-          :disabled="!busy && !ready"
-          class="grid size-9 shrink-0 place-items-center rounded-xl bg-highlighted text-default transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-35"
-        >
-          <UIcon
-            :name="busy ? 'i-lucide-square' : 'i-lucide-arrow-up'"
-            class="size-4"
-            aria-hidden="true"
-          />
-        </button>
+        <div class="flex shrink-0 items-center gap-0.5">
+          <slot name="voice" />
+          <button
+            type="submit"
+            :aria-label="busy ? 'Stop response' : 'Send message'"
+            :disabled="!busy && !ready"
+            class="grid size-8 place-items-center rounded-full bg-highlighted text-default transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-35"
+          >
+            <UIcon
+              :name="busy ? 'i-lucide-square' : 'i-lucide-arrow-up'"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
     </div>
 

@@ -419,6 +419,21 @@ const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
               </div>
             </template>
 
+            <template #voice>
+              <UButton
+                :icon="recording ? 'i-lucide-square' : 'i-lucide-mic'"
+                :color="recording ? 'error' : 'neutral'"
+                :variant="recording ? 'soft' : 'ghost'"
+                size="sm"
+                class="size-8 rounded-full p-0"
+                :loading="transcribing"
+                :disabled="transcribing || preparingAttachments"
+                :aria-label="recording ? 'Stop voice recording' : 'Dictate a message'"
+                :title="recording ? 'Stop recording' : 'Dictate a message'"
+                @click="toggleRecording"
+              />
+            </template>
+
             <template #actions>
               <input
                 ref="attachmentInput"

@@ -412,6 +412,7 @@ function buildCreateBotPayload(
  */
 const MEETING_NOTES_PROMPT = [
   "Take notes with note_add silently while people talk. Record every order with the buyer, item, and quantity. Record commitments and action items with the owner. Record decisions and open questions. Do not read the notes aloud as they are taken, and do not mention that you are taking notes unless asked.",
+  "If the meeting context lists agenda items, record each one with note_add as kind agenda at the start. When the group covers one, call note_update with status done. When asked for a summary, or before the call ends, call recap and say it aloud, then read the orders and action items back once so the participants can confirm them. Then say that the notes will go to the owner.",
   "Before the call ends, or when the host asks, call note_list and read the orders and action items back once so the participants can confirm them. Then say that the notes will go to the owner.",
 ].join("\n\n");
 
@@ -486,8 +487,8 @@ export const MEETING_BRIDGE_TOOLS = {
     properties: {
       kind: {
         type: "string",
-        enum: ["order", "commitment", "decision", "action", "question", "note"],
-        description: "What kind of point this is.",
+        enum: ["order", "commitment", "decision", "action", "question", "note", "agenda"],
+        description: "What kind of point this is. Use agenda for items the meeting must cover.",
       },
       person: { type: "string", description: "Who it is for or who owns it, as named in the meeting." },
       item: { type: "string", description: "The product, service, or topic." },
@@ -495,6 +496,21 @@ export const MEETING_BRIDGE_TOOLS = {
       detail: { type: "string", description: "The point in one plain sentence." },
     },
     required: ["kind", "detail"],
+  },
+  note_update: {
+    description:
+      "Mark an open note done or dropped when it is resolved or covered, for example an agenda item the group has just discussed. Pass a few distinctive words from the note.",
+    properties: {
+      match: { type: "string", description: "Distinctive words from the note to find it." },
+      status: { type: "string", enum: ["done", "dropped"], description: "The new status." },
+    },
+    required: ["match", "status"],
+  },
+  recap: {
+    description:
+      "Get a short spoken recap of everything noted so far: orders, commitments, decisions, action items, open questions, and agenda progress. Use it when asked to summarise or before the call ends.",
+    properties: {},
+    required: [],
   },
   note_list: {
     description:
