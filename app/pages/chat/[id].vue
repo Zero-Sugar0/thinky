@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DropdownMenuItem } from "@nuxt/ui";
 import type { ThreadRecord } from "#shared/types/thread";
 import { useChatNavigation, refreshThreadList } from "~/composables/chat/navigation";
 import { useAuthorizationChallenges } from "~/composables/chat/useAuthorizationChallenges";
@@ -246,6 +247,19 @@ function handleSubmit(e: Event) {
 function handleInputResponses(responses: Parameters<typeof respond>[0]) {
   void respond(responses);
 }
+
+const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
+  {
+    label: "Add photos & files",
+    icon: "i-lucide-paperclip",
+    onSelect: openAttachmentPicker,
+  },
+  {
+    label: recording.value ? "Stop voice recording" : "Dictate a message",
+    icon: recording.value ? "i-lucide-square" : "i-lucide-mic",
+    onSelect: toggleRecording,
+  },
+]]);
 </script>
 
 <template>
@@ -366,17 +380,22 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 :disabled="preparingAttachments"
                 @change="handleAttachmentChange"
               >
-              <UButton
-                icon="i-lucide-plus"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :loading="preparingAttachments"
-                :disabled="preparingAttachments"
-                aria-label="Attach files"
-                title="Attach files"
-                @click="openAttachmentPicker"
-              />
+              <UDropdownMenu
+                :items="composerMenuItems"
+                :content="{ align: 'start', side: 'top', collisionPadding: 12 }"
+                :ui="{ content: 'min-w-48 p-1' }"
+              >
+                <UButton
+                  icon="i-lucide-plus"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  :loading="preparingAttachments"
+                  :disabled="preparingAttachments"
+                  aria-label="Add to message"
+                  title="Add to message"
+                />
+              </UDropdownMenu>
               <span
                 v-for="(file, index) in attachments"
                 :key="`${file.filename}-${index}`"
@@ -412,18 +431,6 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 />
               </span>
               <ChatStreamInspector :status="status" />
-              <UButton
-                :icon="recording ? 'i-lucide-square' : 'i-lucide-mic'"
-                :color="recording ? 'error' : 'neutral'"
-                :variant="recording ? 'soft' : 'ghost'"
-                :loading="transcribing"
-                size="sm"
-                class="ms-auto min-h-10 min-w-10 shrink-0 sm:min-h-8 sm:min-w-8"
-                :aria-label="recording ? 'Stop recording' : 'Dictate a message'"
-                :title="recording ? 'Stop recording' : 'Dictate a message'"
-                @click="toggleRecording"
-              />
-
               <UChatPromptSubmit
                 class="shrink-0"
                 :status="status"

@@ -105,6 +105,7 @@ function getToolIcon(part: Parameters<typeof getToolName>[0]) {
   if (/weather|forecast/.test(name)) return "i-lucide-cloud-sun";
   if (/calendar|schedule|meeting|event|reminder/.test(name)) return "i-lucide-calendar-clock";
   if (/memory|profile/.test(name)) return "i-lucide-brain";
+  if (/todo|task|plan|checklist/.test(name)) return "i-lucide-list-checks";
   if (/send|message|email|slack|telegram|imessage/.test(name)) return "i-lucide-send";
   if (/run|shell|bash|command|exec/.test(name)) return "i-lucide-terminal";
   if (/write|create|save|add/.test(name)) return "i-lucide-file-plus-2";
