@@ -25,7 +25,7 @@ test("returns null for an unknown section", () => {
 });
 
 test("every playbook section the core instructions point to exists", () => {
-  const core = ["tasks", "actions", "meetings", "growth", "composio", "browser", "zomato", "skills"];
+  const core = ["tasks", "actions", "meetings", "growth", "composio", "zomato", "skills"];
   const names = listInstructionSections(instructions);
   for (const name of core) {
     assert.ok(names.includes(name), `missing playbook section: ${name}`);

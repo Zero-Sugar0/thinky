@@ -14,10 +14,6 @@ import type { ChatStatus } from "~/composables/chat/useChatSession";
 import { getMergedParts } from "~/utils/chat/ai";
 import { hasVisibleParts, getToolDisplayName, getToolNamespace, normalizeEveParts, shouldShowToolInput } from "~/utils/chat/eve";
 import type { WeatherUIToolInvocation } from "~~/shared/utils/tools/weather";
-import type {
-  CamofoxOpenUIToolInvocation,
-  CamofoxScreenshotUIToolInvocation,
-} from "~~/shared/utils/tools/camofox";
 
 const props = defineProps<{
   message: UIMessage;
@@ -235,17 +231,8 @@ const showThinking = computed(
     </UChatReasoning>
 
     <template v-else-if="isToolUIPart(part) || isDynamicToolUIPart(part)">
-      <ChatToolCamofoxLiveView
-        v-if="getToolName(part) === 'camofox_open'"
-        :invocation="part as CamofoxOpenUIToolInvocation"
-        :active="Boolean(isLast && isBusy)"
-      />
-      <ChatToolCamofoxScreenshot
-        v-else-if="getToolName(part) === 'camofox_screenshot'"
-        :invocation="part as CamofoxScreenshotUIToolInvocation"
-      />
       <ChatPlan
-        v-else-if="getToolName(part) === 'update_plan'"
+        v-if="getToolName(part) === 'update_plan'"
         :invocation="part"
         :streaming="isToolStreaming(part)"
       />
