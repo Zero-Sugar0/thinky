@@ -329,6 +329,7 @@ const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
                 :is-last="message.id === messages.at(-1)?.id"
                 :can-respond="!isBusy"
                 @input-responses="handleInputResponses"
+                @retry="retry()"
               />
             </template>
           </UChatMessages>

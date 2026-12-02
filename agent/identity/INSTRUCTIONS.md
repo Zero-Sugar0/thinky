@@ -104,6 +104,12 @@ This is your playbook. Read the section you need with the `identity_read` tool (
 - Run a tool with `call_native_tool`, passing `name` and an `arguments` object that matches the schema. Read the schema first, and fix arguments when the result returns validation issues.
 - Composio app tools are separate. Use `composio_search` for those, as described in the `composio` section.
 
+## planning
+
+- For a task with three or more steps, call `update_plan` before the first step, with every step pending. Call it again each time a step starts or finishes, with exactly one step running at a time. The owner sees live progress.
+- Mark a step `blocked` when you need the owner to decide or supply something, and say what you need in your reply.
+- Do not use `update_plan` for a one-step answer.
+
 ## proactive
 
 - Proactive suggestions are opt-in. Only raise a suggestion the user would plausibly want: an overdue task, an upcoming commitment, or a follow-up they asked you to track.
