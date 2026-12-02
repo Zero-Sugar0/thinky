@@ -33,6 +33,19 @@ const emit = defineEmits<{
 }>();
 
 const copied = ref(false);
+// Touch screens have no hover: tapping a message reveals its actions.
+const actionsOpen = ref(false);
+function onMessageTap(event: MouseEvent) {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest("a, button, pre, code, input, textarea, [data-no-tap]")) return;
+  actionsOpen.value = !actionsOpen.value;
+}
+const actionsVisibility = (alwaysVisible: boolean) =>
+  alwaysVisible
+    ? "opacity-100"
+    : actionsOpen.value
+      ? "opacity-100"
+      : "opacity-0 transition-opacity group-hover/message:opacity-100 group-focus-within/message:opacity-100";
 const copyText = computed(() =>
   props.message.parts
     .filter(part => part.type === "text")
@@ -198,8 +211,9 @@ const showThinking = computed(
 
 <template>
   <div
-    class="chat-message-content flex min-w-0 flex-col gap-1"
+    class="group/message chat-message-content flex min-w-0 flex-col gap-1"
     :class="message.role === 'user' ? 'w-full items-end' : 'w-full items-start'"
+    @click="onMessageTap"
   >
     <ChatActivityIndicator v-if="showThinking" />
 
@@ -328,7 +342,9 @@ const showThinking = computed(
 
   <div
     v-if="message.role === 'user' && copyText"
-    class="ml-auto flex items-center gap-0.5 pt-0.5"
+    data-no-tap
+    class="ml-auto flex items-center gap-0 pt-0.5"
+    :class="actionsVisibility(false)"
   >
     <UTooltip text="Copy">
       <UButton
@@ -336,6 +352,8 @@ const showThinking = computed(
         color="neutral"
         variant="ghost"
         size="xs"
+        class="size-6 p-0 sm:size-7"
+        :ui="{ leadingIcon: 'size-3.5' }"
         aria-label="Copy message"
         @click="copyReply"
       />
@@ -346,6 +364,8 @@ const showThinking = computed(
         color="neutral"
         variant="ghost"
         size="xs"
+        class="size-6 p-0 sm:size-7"
+        :ui="{ leadingIcon: 'size-3.5' }"
         aria-label="Edit message"
         @click="emit('edit', copyText)"
       />
@@ -354,7 +374,9 @@ const showThinking = computed(
 
   <div
     v-if="message.role === 'assistant' && copyText && !(isLast && isBusy)"
-    class="-ml-1 flex items-center gap-0.5 pt-0.5"
+    data-no-tap
+    class="-ml-1 flex items-center gap-0 pt-0.5"
+    :class="actionsVisibility(isLast)"
   >
     <UTooltip text="Copy">
       <UButton
@@ -362,6 +384,8 @@ const showThinking = computed(
         color="neutral"
         variant="ghost"
         size="xs"
+        class="size-6 p-0 sm:size-7"
+        :ui="{ leadingIcon: 'size-3.5' }"
         aria-label="Copy response"
         @click="copyReply"
       />
@@ -375,6 +399,8 @@ const showThinking = computed(
         color="neutral"
         variant="ghost"
         size="xs"
+        class="size-6 p-0 sm:size-7"
+        :ui="{ leadingIcon: 'size-3.5' }"
         aria-label="Retry response"
         @click="emit('retry')"
       />

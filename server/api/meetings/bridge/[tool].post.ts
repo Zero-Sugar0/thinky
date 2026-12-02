@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
 import { askThinkyForMeeting } from "~~/agent/lib/meeting-bridge";
 import { recordMeetingActivity } from "~~/server/utils/meeting-activity";
@@ -138,6 +138,56 @@ export default defineEventHandler(async (event) => {
             })
             .join("\n"),
         };
+      }
+
+      case "note_update": {
+        const match = String(input.match ?? "").trim().toLowerCase();
+        const status = input.status === "dropped" ? "dropped" : "done";
+        if (!match) return { result: "Say which note to update." };
+
+        const open = await db
+          .select()
+          .from(schema.meetingNotes)
+          .where(and(eq(schema.meetingNotes.meetingId, meeting.id), eq(schema.meetingNotes.status, "open")));
+
+        const hit = open.find(note =>
+          note.detail.toLowerCase().includes(match) || (note.item ?? "").toLowerCase().includes(match),
+        );
+        if (!hit) return { result: "No open note matches that." };
+
+        await db.update(schema.meetingNotes).set({ status }).where(eq(schema.meetingNotes.id, hit.id));
+        return { result: `Marked "${hit.detail}" ${status}.` };
+      }
+
+      case "recap": {
+        const notes = await db
+          .select()
+          .from(schema.meetingNotes)
+          .where(eq(schema.meetingNotes.meetingId, meeting.id))
+          .orderBy(asc(schema.meetingNotes.createdAt));
+
+        if (notes.length === 0) return { result: "Nothing has been noted yet." };
+
+        const by = (kind: string) => notes.filter(note => note.kind === kind);
+        const line = (label: string, items: typeof notes) =>
+          items.length ? `${label}: ${items.map(note => {
+            const who = note.person ? `${note.person} ` : "";
+            const qty = note.quantity ? `${note.quantity} ` : "";
+            return `${who}${qty}${note.item ?? note.detail}`.trim();
+          }).join("; ")}.` : null;
+
+        const agenda = by("agenda");
+        const agendaDone = agenda.filter(note => note.status === "done").length;
+        const parts = [
+          line("Orders", by("order")),
+          line("Commitments", by("commitment")),
+          line("Decisions", by("decision")),
+          line("Action items", by("action")),
+          line("Open questions", by("question")),
+          agenda.length ? `Agenda: ${agendaDone} of ${agenda.length} covered.` : null,
+        ].filter(Boolean);
+
+        return { result: (parts.join(" ") || "Nothing has been noted yet.").slice(0, 900) };
       }
 
       default:
