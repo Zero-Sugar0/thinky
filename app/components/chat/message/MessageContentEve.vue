@@ -13,6 +13,7 @@ import type { AgentInputResponse } from "~/components/AgentInputRequest.vue";
 import type { ChatStatus } from "~/composables/chat/useChatSession";
 import { getMergedParts } from "~/utils/chat/ai";
 import { hasVisibleParts, getToolDisplayName, getToolNamespace, normalizeEveParts, shouldShowToolInput } from "~/utils/chat/eve";
+import { actionLabel, isToolSlug, toolkitFromSlug, toolkitLabel } from "~~/shared/utils/composio-labels";
 import type { WeatherUIToolInvocation } from "~~/shared/utils/tools/weather";
 
 const props = defineProps<{
@@ -191,6 +192,45 @@ function getToolSuffix(part: Parameters<typeof getToolName>[0]) {
   return [note, team].filter(Boolean).join(" · ") || undefined;
 }
 
+function isComposioActionPart(part: Parameters<typeof getToolName>[0]) {
+  if (!isDynamicToolUIPart(part)) return false;
+  const toolName = getToolName(part);
+  return getToolNamespace(part as EveDynamicToolPart) === "composio" || /(?:^|[:_])composio(?:[:_]|$)/i.test(toolName);
+}
+
+function getActionCardTitle(part: Parameters<typeof getToolName>[0]) {
+  const slug = getTerminalToolName(getToolName(part));
+  return isToolSlug(slug) ? actionLabel(slug) : getVisibleToolName(part);
+}
+
+function getActionCardToolkit(part: Parameters<typeof getToolName>[0]) {
+  const slug = getTerminalToolName(getToolName(part));
+  return isToolSlug(slug) ? toolkitLabel(toolkitFromSlug(slug)) : getVisibleToolTeam(part) ?? null;
+}
+
+function getActionCardState(part: Parameters<typeof getToolName>[0]): { label: string; tone: "neutral" | "success" | "error" } {
+  const invocation = part as typeof part & { output?: unknown; errorText?: string; state?: string };
+  if (invocation.errorText || invocation.state === "output-error") return { label: "Failed", tone: "error" };
+  if (invocation.output === undefined) {
+    return { label: isToolStreaming(part) ? "Working" : "In progress", tone: "neutral" };
+  }
+  return { label: "Completed", tone: "success" };
+}
+
+function stringifyActionValue(value: unknown) {
+  const json = JSON.stringify(value, null, 2) ?? "null";
+  return json.length > 4000 ? `${json.slice(0, 4000)}\n…` : json;
+}
+
+function getActionCardSections(part: Parameters<typeof getToolName>[0]) {
+  const invocation = part as typeof part & { input?: unknown; output?: unknown; errorText?: string };
+  const sections: { label: string; value: string }[] = [];
+  if (invocation.input !== undefined) sections.push({ label: "Input", value: stringifyActionValue(invocation.input) });
+  if (invocation.errorText) sections.push({ label: "Error", value: invocation.errorText });
+  else if (invocation.output !== undefined) sections.push({ label: "Output", value: stringifyActionValue(invocation.output) });
+  return sections;
+}
+
 function formatToolData(value: unknown) {
   return ["```json", JSON.stringify(value, null, 2) ?? "null", "```"].join("\n");
 }
@@ -252,6 +292,14 @@ const showThinking = computed(
       >
         <ChatToolSources :sources="getSources(part)" />
       </UChatTool>
+      <ChatActionCard
+        v-else-if="isComposioActionPart(part) && part.state !== 'approval-requested'"
+        :title="getActionCardTitle(part)"
+        :toolkit="getActionCardToolkit(part)"
+        :status="getActionCardState(part).label"
+        :tone="getActionCardState(part).tone"
+        :sections="getActionCardSections(part)"
+      />
       <UChatTool
         v-else-if="getToolName(part) !== 'ask_question'"
         :text="getVisibleToolName(part)"

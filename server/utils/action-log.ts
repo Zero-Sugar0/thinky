@@ -1,5 +1,6 @@
 import type { AgentActionLogEntry } from "#shared/types/tasks";
 import { listActivityForUser, recordActivity } from "~~/server/utils/agent-activity";
+import { resolveActionTitle, toolkitFromSlug } from "~~/shared/utils/composio-labels";
 
 /** Records an external side effect. Now stored in the generic agent_activity log. */
 export async function recordAgentAction(input: {
@@ -15,8 +16,8 @@ export async function recordAgentAction(input: {
     kind: "action",
     status: input.status,
     source: "composio",
-    toolkit: input.toolkit ?? null,
-    title: input.summary || input.toolSlug,
+    toolkit: input.toolkit ?? toolkitFromSlug(input.toolSlug),
+    title: resolveActionTitle(input.summary, input.toolSlug),
     detail: input.toolSlug,
     externalLogId: input.externalLogId ?? null,
   });
