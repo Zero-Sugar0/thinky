@@ -9,12 +9,9 @@ import { pruneOldSignals } from "~~/server/utils/signals";
 import { fetchUserMemoryEntries } from "~~/server/utils/memory";
 
 function randomRolls(): CheckinRolls {
-  const values = new Uint32Array(2);
+  const values = new Uint32Array(1);
   crypto.getRandomValues(values);
-  return {
-    gate: values[0]! / 0x1_0000_0000,
-    pick: values[1]! / 0x1_0000_0000,
-  };
+  return { pick: values[0]! / 0x1_0000_0000 };
 }
 
 /**

@@ -186,8 +186,12 @@
 }
 
 .chat-composer [data-slot="body"] {
+  width: 100%;
+  max-width: none;
   min-height: 3.5rem;
-  padding: 0.85rem 1rem 0.5rem;
+  padding: 0.85rem 0.35rem 0.5rem 1rem;
+  border: 0;
+  box-shadow: none;
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -197,7 +201,7 @@
 }
 
 .chat-composer [data-slot="footer"] {
-  gap: 0.35rem;
+  gap: 0.25rem;
   padding: 0 0.65rem 0.65rem;
 }
 
