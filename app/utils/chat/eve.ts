@@ -36,9 +36,9 @@ export function getToolDisplayName(part: EveDynamicToolPart): string {
   }
 
   const name = part.toolName.split("__").at(-1) ?? part.toolName;
-  if (name.startsWith("camofox_")) {
+  if (name.startsWith("chusky_")) {
     const action = name
-      .slice("camofox_".length)
+      .slice("chusky_".length)
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
       .replace(/[_-]+/g, " ")
       .trim()

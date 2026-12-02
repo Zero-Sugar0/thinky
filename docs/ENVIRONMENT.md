@@ -191,64 +191,6 @@ connected-account ID for the requesting user; a different key or project on
 either service makes an account appear connected in Settings but unavailable
 to agent tool sessions.
 
-## Camofox browser (optional)
-
-Set these variables on both the **Eve** and **web** services. Eve uses them
-for browser tools and initial live-view links; the authenticated web API uses
-them to renew links while the agent is actively working:
-
-| Variable | Description |
-|----------|-------------|
-| `CAMOFOX_BASE_URL` | HTTPS origin of the Camofox service (for example, `https://camofox-browser-production-a211.up.railway.app`) |
-| `CAMOFOX_ACCESS_KEY` | Shared Camofox access key; sent as `Authorization: Bearer <key>` |
-| `CAMOFOX_NOVNC_URL` | Separate public HTTPS origin for the Railway noVNC domain targeting port 6080 |
-
-The browser tools derive an opaque, stable owner ID from the authenticated
-Thinky principal. Do not configure a shared `CAMOFOX_USER_ID`. Every operation
-sends this owner ID to Camofox and authenticates with the shared access key,
-but the Camofox service must enforce ownership for every tab/session endpoint;
-client-side scoping alone cannot isolate a service that ignores `userId`. The
-tools only accept public HTTPS target URLs, bound request time and response
-size, and do not retry browser actions. Camofox exempts `/health` and
-`/vnc/status` from access-key authentication; all other requests send the key
-only in the `Authorization: Bearer` header, never in the URL or logs.
-
-The URL check protects the initial destination only. Configure Camofox's
-network egress to block private, loopback, and link-local addresses as well,
-including after redirects.
-
-To check whether the configured service returns a viewer URL in its health or
-open-tab response, run `node scripts/test-camofox-live-url.mjs`. The script
-opens a temporary `example.com` tab using a random test identity and cleans it
-up afterward. It does not probe undocumented viewer routes or establish that a
-returned link is private; verify user isolation before sharing a viewer URL.
-
-To test screenshot capture against the configured service, run
-`node scripts/test-camofox-screenshot.mjs`. It opens `example.com`, validates
-the screenshot content type and image signature, and cleans up its temporary
-tab and session. Pass an output path to keep a copy for visual inspection:
-`node scripts/test-camofox-screenshot.mjs /tmp/camofox-check.png`.
-
-To verify access-key enforcement, run
-`node scripts/test-camofox-access-key.mjs`. It checks that `/health` works
-without a key, `/tabs?userId=test` rejects a missing key with 401, and the same
-request succeeds with the configured key. To smoke-test browser actions, run
-`node scripts/test-camofox.mjs`; it opens a temporary tab, navigates to
-`https://example.com`, takes a snapshot, then closes the tab and session.
-To test a single search macro, add its name, for example
-`node scripts/test-camofox.mjs --macro @google_search`. To test every supported
-macro, run `node scripts/test-camofox.mjs --macros`. Macro tests use a fresh
-temporary tab per macro and verify that navigation reaches a different URL
-with a readable snapshot. The request timeout defaults to 30 seconds; adjust
-it with `--timeout-ms 60000` if needed.
-
-To probe the noVNC viewer, set `CAMOFOX_NOVNC_URL` to the separate Railway
-public domain for port 6080, then run `node scripts/test-camofox-vnc.mjs`.
-The VNC status API requires the access key; the viewer is tested without
-sending that key because browsers cannot attach the service authorization
-header. noVNC may expose the shared browser display, so a reachable URL is not
-proof of user isolation and must not be shared until access is restricted.
-
 ## iMessage agent number
 
 Set `PHOTON_AGENT_NUMBER` on the Nuxt app (for example in the Vercel project) to the
@@ -314,3 +256,19 @@ Inbound: `POST /imessage/webhook` verifies each delivery with the Standard Webho
 Replies need no stored state. The conversation's Space ID and the agent's User ID are carried in the conversation address, so they survive restarts. The same address is saved as the user's iMessage delivery target for proactive messages.
 
 What the agent reads: text; photos (passed to the model as images, up to 10 MB); and voice notes. A voice note uses Photon's transcript when it includes one, otherwise it is transcribed with Deepgram, so set `DEEPGRAM_API_KEY` on the eve service as well. Other attachments get a reply saying they aren't supported. Replies are threaded under the latest message, and inbound messages are marked read. Group conversations are not handled yet.
+
+## chuskybrowser (browser tools)
+
+The browser specialist runs its tools through chuskybrowser. All variables are read on the server only.
+
+| Variable | Purpose |
+| --- | --- |
+| `CHUSKYBROWSER_API_KEY` | Your `cb_live_...` key. Sent as `Authorization: Bearer` on every call. Required. |
+| `CHUSKYBROWSER_BASE_URL` | Optional. Defaults to the hosted gateway. |
+| `CHUSKY_ACCESS_KEY` | Needed for live view links (`chusky_viewer_link`). |
+| `CHUSKY_SESSION_KEY` | Optional. Groups tabs. Default `default`. |
+
+The owner's user ID is never configured. Each tool passes the signed-in Thinky user, so one owner can't reach another owner's tabs, cookies, or cards with the shared key.
+
+Purchase, payment, card, login-deletion, and cookie-import tools require the owner's approval. The native tool caller refuses them, so the specialist has to raise a proposal instead.
+

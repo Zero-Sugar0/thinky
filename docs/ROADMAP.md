@@ -50,5 +50,3 @@ Status of the platform build-out. **Done** means implemented and tested in this 
 ## Notes
 
 - Items marked Next that depend on external services (Composio, Recall.ai, Treg, QStash, speech) cannot be fully tested without those credentials configured.
-- The vendored skill scripts under `agent/skills/` and the Camofox tools currently fail `pnpm lint`. These predate this work and are unrelated to it.
-- Two existing tests fail on `main`: `camofox.test.mjs` (viewer link) and `recall.test.mjs`. They are unrelated to this work.

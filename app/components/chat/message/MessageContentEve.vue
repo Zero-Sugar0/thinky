@@ -14,10 +14,7 @@ import type { ChatStatus } from "~/composables/chat/useChatSession";
 import { getMergedParts } from "~/utils/chat/ai";
 import { hasVisibleParts, getToolDisplayName, getToolNamespace, normalizeEveParts, shouldShowToolInput } from "~/utils/chat/eve";
 import type { WeatherUIToolInvocation } from "~~/shared/utils/tools/weather";
-import type {
-  CamofoxOpenUIToolInvocation,
-  CamofoxScreenshotUIToolInvocation,
-} from "~~/shared/utils/tools/camofox";
+import { browserLiveTab, browserScreenshot } from "~/utils/chat/chusky";
 
 const props = defineProps<{
   message: UIMessage;
@@ -235,14 +232,15 @@ const showThinking = computed(
     </UChatReasoning>
 
     <template v-else-if="isToolUIPart(part) || isDynamicToolUIPart(part)">
-      <ChatToolCamofoxLiveView
-        v-if="getToolName(part) === 'camofox_open'"
-        :invocation="part as CamofoxOpenUIToolInvocation"
+      <ChatToolChuskyLiveView
+        v-if="browserLiveTab(part)"
+        :tab-id="browserLiveTab(part) as string"
         :active="Boolean(isLast && isBusy)"
+        :error-text="part.errorText ?? null"
       />
-      <ChatToolCamofoxScreenshot
-        v-else-if="getToolName(part) === 'camofox_screenshot'"
-        :invocation="part as CamofoxScreenshotUIToolInvocation"
+      <ChatToolChuskyScreenshot
+        v-else-if="browserScreenshot(part)"
+        :image="browserScreenshot(part) as { mimeType: string; data: string }"
       />
       <ChatPlan
         v-else-if="getToolName(part) === 'update_plan'"
