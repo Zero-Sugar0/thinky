@@ -50,6 +50,7 @@ const attachments = ref<Array<{
   size: number;
 }>>([]);
 const preparingAttachments = ref(false);
+const canSubmitNow = computed(() => (input.value.trim().length > 0 || attachments.value.length > 0) && !preparingAttachments.value);
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 const MAX_ATTACHMENT_COUNT = 5;
 
@@ -330,6 +331,7 @@ const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
                 :can-respond="!isBusy"
                 @input-responses="handleInputResponses"
                 @retry="retry()"
+                @edit="(text: string) => { input = text }"
               />
             </template>
           </UChatMessages>
@@ -363,15 +365,61 @@ const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
           >
             {{ recording ? "Recording… tap the microphone again to finish." : transcribing ? "Transcribing audio…" : "Preparing attachments…" }}
           </p>
-          <UChatPrompt
+          <ChatComposer
             v-model="input"
-            :error="chatError"
-            variant="subtle"
             class="chat-composer sticky bottom-1 z-10 [view-transition-name:chat-prompt]"
-            :ui="{ base: 'px-1.5' }"
+            :busy="isBusy"
+            :can-submit="canSubmitNow"
+            :error="chatError?.message ?? null"
             @submit="handleSubmit"
+            @stop="cancel()"
           >
-            <template #footer>
+            <template #attachments>
+              <div
+                v-if="attachments.length"
+                class="flex flex-wrap gap-1.5 px-1 pb-2 pt-1"
+              >
+                <span
+                  v-for="(file, index) in attachments"
+                  :key="`${file.filename}-${index}`"
+                  class="inline-flex max-w-56 min-w-0 items-center gap-2 rounded-xl border border-default/70 bg-default px-2 py-1.5"
+                >
+                  <img
+                    v-if="file.previewUrl"
+                    :src="file.previewUrl"
+                    :alt="`Preview of ${file.filename}`"
+                    class="size-8 shrink-0 rounded-lg object-cover"
+                  >
+                  <UIcon
+                    v-else
+                    :name="file.mediaType.startsWith('audio/') ? 'i-lucide-file-audio' : file.mediaType.startsWith('video/') ? 'i-lucide-file-video' : 'i-lucide-file'"
+                    class="ms-0.5 size-4 shrink-0 text-dimmed"
+                    aria-hidden="true"
+                  />
+                  <span class="min-w-0">
+                    <span
+                      class="block max-w-36 truncate text-xs font-medium text-highlighted"
+                      :title="file.filename"
+                    >
+                      {{ file.filename }}
+                    </span>
+                    <span class="block text-[10px] text-dimmed">
+                      {{ formatFileSize(file.size) }}
+                    </span>
+                  </span>
+                  <UButton
+                    icon="i-lucide-x"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    :aria-label="`Remove ${file.filename}`"
+                    @click="removeAttachment(index)"
+                  />
+                </span>
+              </div>
+            </template>
+
+            <template #actions>
               <input
                 ref="attachmentInput"
                 type="file"
@@ -391,57 +439,16 @@ const composerMenuItems = computed<DropdownMenuItem[][]>(() => [[
                   color="neutral"
                   variant="ghost"
                   size="sm"
+                  class="rounded-full"
                   :loading="preparingAttachments"
                   :disabled="preparingAttachments"
                   aria-label="Add to message"
                   title="Add to message"
                 />
               </UDropdownMenu>
-              <span
-                v-for="(file, index) in attachments"
-                :key="`${file.filename}-${index}`"
-                class="inline-flex max-w-56 min-w-0 items-center gap-2 rounded-xl bg-elevated/80 px-2 py-1.5 shadow-sm shadow-black/5"
-              >
-                <img
-                  v-if="file.previewUrl"
-                  :src="file.previewUrl"
-                  :alt="`Preview of ${file.filename}`"
-                  class="size-8 shrink-0 rounded-lg object-cover"
-                >
-                <UIcon
-                  v-else
-                  :name="file.mediaType.startsWith('audio/') ? 'i-lucide-file-audio' : file.mediaType.startsWith('video/') ? 'i-lucide-file-video' : 'i-lucide-file'"
-                  class="ms-0.5 size-4 shrink-0 text-dimmed"
-                  aria-hidden="true"
-                />
-                <span class="min-w-0">
-                  <span class="block max-w-36 truncate text-xs font-medium text-highlighted" :title="file.filename">
-                    {{ file.filename }}
-                  </span>
-                  <span class="block text-[10px] text-dimmed">
-                    {{ formatFileSize(file.size) }}
-                  </span>
-                </span>
-                <UButton
-                  icon="i-lucide-x"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  :aria-label="`Remove ${file.filename}`"
-                  @click="removeAttachment(index)"
-                />
-              </span>
               <ChatStreamInspector :status="status" />
-              <UChatPromptSubmit
-                class="shrink-0"
-                :status="status"
-                color="neutral"
-                size="sm"
-                @stop="cancel()"
-                @reload="retry()"
-              />
             </template>
-          </UChatPrompt>
+          </ChatComposer>
         </UContainer>
       </div>
     </template>

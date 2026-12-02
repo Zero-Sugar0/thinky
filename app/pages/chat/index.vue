@@ -82,21 +82,12 @@ const quickChats = [
             </p>
           </div>
 
-          <UChatPrompt
+          <ChatComposer
             v-model="input"
             class="chat-composer [view-transition-name:chat-prompt]"
-            variant="subtle"
-            :ui="{ base: 'px-1.5' }"
+            :can-submit="input.trim().length > 0"
             @submit="onSubmit"
-          >
-            <template #footer>
-              <UChatPromptSubmit
-                class="ms-auto shrink-0"
-                color="neutral"
-                size="sm"
-              />
-            </template>
-          </UChatPrompt>
+          />
 
           <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             <UButton
