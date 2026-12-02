@@ -2,6 +2,6 @@ import { defineAgent } from "eve";
 
 export default defineAgent({
   description:
-    "Browse public web pages in the user's private browser space: open pages, read and extract content, take screenshots, and hand the tab to the user for sign-in or challenges.",
+    "Browse real websites for the owner: open pages, read and extract content, fill forms, take screenshots, hand a tab to the owner for a login or a check, and buy with the owner's approval. Works through chuskybrowser.",
   model: "anthropic/claude-haiku-5.5",
 });

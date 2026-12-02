@@ -4,6 +4,8 @@ export interface NativeTool {
   description: string;
   inputSchema: unknown;
   execute: (...args: never[]) => unknown;
+  /** Set on tools that need the owner's approval. The native caller refuses them. */
+  approval?: unknown;
 }
 
 interface StandardSchemaLike {

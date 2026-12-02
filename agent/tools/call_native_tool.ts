@@ -25,6 +25,14 @@ export default defineTool({
     if (!entry) {
       return { ok: false, error: `No native tool named "${name}". Search with find_native_tool.` };
     }
+    // Approval gates run inside Eve for tools it calls itself. A native tool is called here,
+    // so a gated tool is refused and the owner has to approve it through a proposal instead.
+    if (entry.tool.approval) {
+      return {
+        ok: false,
+        error: `${name} needs the owner's approval. Create a proposal with propose_action and let the owner approve it.`,
+      };
+    }
 
     let input: unknown = args;
     if (isStandardSchema(entry.tool.inputSchema)) {
