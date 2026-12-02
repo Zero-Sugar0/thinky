@@ -370,7 +370,9 @@ function buildCreateBotPayload(
                 model: "flux-general-en",
                 eager_eot_threshold: 0.5,
                 eot_threshold: 0.7,
-                eot_timeout_ms: 5000,
+                eot_timeout_ms: 4000,
+                // Better recognition of meeting-specific terms.
+                keyterms: ["Thinky", "action item", "follow-up"],
               },
             },
             think: {
