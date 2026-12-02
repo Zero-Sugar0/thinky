@@ -174,15 +174,17 @@
 }
 
 .chat-composer {
-  border: 1px solid color-mix(in oklab, var(--ui-border-accented) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ui-border-accented) 82%, transparent);
   border-radius: 1.2rem;
-  background: color-mix(in oklab, var(--ui-bg-accented) 86%, var(--ui-bg-elevated));
-  box-shadow: 0 12px 32px -26px rgb(0 0 0 / 0.45);
+  background: color-mix(in oklab, var(--ui-bg-accented) 82%, var(--ui-bg-elevated));
+  box-shadow: 0 12px 32px -26px rgb(0 0 0 / 0.45), inset 0 1px rgb(255 255 255 / 0.025);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
   backdrop-filter: none;
 }
 
 .chat-composer:focus-within {
-  border-color: color-mix(in oklab, var(--thinky-accent) 55%, var(--ui-border-accented));
+  border-color: color-mix(in oklab, var(--thinky-accent) 62%, var(--ui-border-accented));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--thinky-accent) 10%, transparent), 0 12px 32px -26px rgb(0 0 0 / 0.45);
 }
 
 .chat-composer [data-slot="body"] {
@@ -347,8 +349,10 @@ html.dark .shiki span {
 .chat-user-bubble {
   width: fit-content;
   max-width: min(100%, 38rem);
-  border-color: color-mix(in oklab, var(--thinky-accent) 24%, var(--ui-border));
-  border-radius: 0.85rem;
+  border-color: color-mix(in oklab, var(--thinky-accent) 30%, var(--ui-border-accented));
+  border-radius: 1rem 1rem 0.35rem 1rem;
+  background: color-mix(in oklab, var(--thinky-accent) 7%, var(--ui-bg-elevated));
+  box-shadow: 0 5px 18px -16px rgb(0 0 0 / 0.5);
 }
 .chat-user-bubble :where(p) { margin: 0.2rem 0; }
 .chat-tool-step {

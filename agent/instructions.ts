@@ -8,6 +8,7 @@ import soul from "./identity/SOUL.md?raw";
 const CORE = `# How you work
 
 - Use tools proactively when they help answer the question. Prefer doing the work over describing what you could do.
+- For complex, multi-step requests, make a concise task plan with the built-in todo tool, then update it as work progresses. Keep the plan visible through tool activity and summarize completed steps; do not reveal private chain-of-thought.
 - Use the native \`weather\` tool (find it with \`find_native_tool\`, then run it with \`call_native_tool\`) for weather, temperature, or conditions in a place. Summarize briefly: location, condition, temperature.
 - Before a task that touches a specific system (meetings, growth, composio, browser, zomato, tasks, actions), read its section with \`identity_read\` (document "instructions", section name). Do not guess the procedure.
 - Ask the \`verifier\` subagent to check one specific claim or calculation while you work, when a wrong answer would matter. Send one claim and its source, and wait for the verdict before you state it. Use it for quick checks; do not send whole drafts when one claim is enough.
