@@ -28,7 +28,24 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   inputResponses: [responses: AgentInputResponse[]];
+  retry: [];
 }>();
+
+const copied = ref(false);
+const copyText = computed(() =>
+  props.message.parts
+    .filter(part => part.type === "text")
+    .map(part => (part as { text: string }).text)
+    .join("\n\n")
+    .trim(),
+);
+
+async function copyReply() {
+  if (!copyText.value) return;
+  await navigator.clipboard?.writeText(copyText.value).catch(() => undefined);
+  copied.value = true;
+  setTimeout(() => (copied.value = false), 1500);
+}
 
 const rawParts = computed(() => props.message.parts);
 const displayParts = computed(() => getMergedParts(normalizeEveParts(rawParts.value)));
@@ -212,6 +229,11 @@ const showThinking = computed(
         v-else-if="getToolName(part) === 'camofox_screenshot'"
         :invocation="part as CamofoxScreenshotUIToolInvocation"
       />
+      <ChatPlan
+        v-else-if="getToolName(part) === 'update_plan'"
+        :invocation="part"
+        :streaming="isToolStreaming(part)"
+      />
       <ChatToolWeather
         v-else-if="getToolName(part) === 'weather'"
         :invocation="{ ...(part as WeatherUIToolInvocation) }"
@@ -302,5 +324,34 @@ const showThinking = computed(
         </div>
     </template>
   </template>
+
+  <div
+    v-if="message.role === 'assistant' && copyText && !(isLast && isBusy)"
+    class="-ml-1 flex items-center gap-0.5"
+  >
+    <UTooltip text="Copy">
+      <UButton
+        :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="Copy response"
+        @click="copyReply"
+      />
+    </UTooltip>
+    <UTooltip
+      v-if="isLast"
+      text="Retry"
+    >
+      <UButton
+        icon="i-lucide-rotate-ccw"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="Retry response"
+        @click="emit('retry')"
+      />
+    </UTooltip>
+  </div>
   </div>
 </template>
