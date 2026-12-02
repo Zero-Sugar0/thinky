@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
 
-export type ActivityKind = "action" | "event" | "reminder" | "notification" | "proposal" | "review";
+export type ActivityKind = "action" | "event" | "reminder" | "notification" | "proposal" | "review" | "timer";
 
 export interface ActivityEntry {
   id: string;
