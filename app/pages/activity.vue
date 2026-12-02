@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { displayActivityTitle, humanizeWords, toolkitFromSlug, toolkitLabel } from "~~/shared/utils/composio-labels";
+
 interface ActivityEntry {
   tag?: string;
   id: string;
@@ -47,9 +49,21 @@ const formatTime = (value: number | null) => (value
   ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
   : "");
 
+function activityTitle(entry: ActivityEntry) {
+  return displayActivityTitle(entry.title);
+}
+
+// One readable line per entry: the app name, the state, and when it happened.
+function activityMeta(entry: ActivityEntry) {
+  const app = toolkitLabel(entry.toolkit ?? toolkitFromSlug(entry.title));
+  return [app, humanizeWords(entry.status), formatTime(entry.createdAt)].filter(Boolean).join(" · ");
+}
+
 let timer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
-  timer = setInterval(() => void refresh(), 15_000);
+  timer = setInterval(() => {
+    if (document.visibilityState === "visible") void refresh();
+  }, 15_000);
 });
 onBeforeUnmount(() => clearInterval(timer));
 </script>
@@ -103,170 +117,184 @@ onBeforeUnmount(() => clearInterval(timer));
           class="flex min-h-40 items-center justify-center gap-2 text-sm text-muted"
           role="status"
         >
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" aria-hidden="true" />
+          <UIcon
+            name="i-lucide-loader-circle"
+            class="size-4 animate-spin"
+            aria-hidden="true"
+          />
           Loading activity…
         </div>
-        <div v-else class="grid gap-3 sm:grid-cols-2">
-          <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:col-span-2 sm:p-4">
+        <div
+          v-else
+          class="grid gap-3 sm:grid-cols-2"
+        >
+          <section class="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:col-span-2 sm:p-4">
             <h2 class="text-sm font-semibold text-highlighted">
-            Waiting for you
-          </h2>
-          <p
-            v-if="!data?.waiting.length"
-            class="text-sm text-muted"
-          >
-            Nothing is waiting. Actions that need your yes appear here, and you can also answer them in the chat.
-          </p>
-          <ul
-            v-else
-            class="space-y-2"
-          >
-            <li
-              v-for="entry in data.waiting"
-              :key="entry.id"
-              class="rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
+              Waiting for you
+            </h2>
+            <p
+              v-if="!data?.waiting.length"
+              class="text-sm text-muted"
             >
-              <p class="text-sm font-medium text-highlighted">
-                {{ entry.title }}
-              </p>
-              <p class="text-xs text-muted">
-                {{ entry.detail }}
-              </p>
-              <div class="mt-2 flex items-center justify-between gap-2">
-                <NuxtLink
-                  to="/chat"
-                  class="text-xs text-primary"
-                >
-                  Review in chat
-                </NuxtLink>
-                <div class="flex items-center gap-1">
-                  <span
-                    v-if="entry.tag"
-                    class="rounded border border-default px-1 py-px font-mono text-[10px] tracking-wider text-toned"
-                  >{{ entry.tag }}</span>
-                  <UButton
-                    size="xs"
-                    color="neutral"
-                    variant="ghost"
-                    :loading="resolving[entry.id] === 'decline'"
-                    :disabled="!!resolving[entry.id]"
-                    @click="resolve(entry, 'decline')"
-                  >
-                    Decline
-                  </UButton>
-                  <UButton
-                    size="xs"
-                    :loading="resolving[entry.id] === 'approve'"
-                    :disabled="!!resolving[entry.id]"
-                    @click="resolve(entry, 'approve')"
-                  >
-                    Approve
-                  </UButton>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
-          <h2 class="text-sm font-semibold text-highlighted">
-            Watching
-          </h2>
-          <p
-            v-if="!data?.watching.length"
-            class="text-sm text-muted"
-          >
-            No upcoming due dates are being tracked.
-          </p>
-          <ul
-            v-else
-            class="space-y-2"
-          >
-            <li
-              v-for="task in data.watching"
-              :key="task.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
-            >
-              <span class="text-sm text-highlighted">{{ task.title }}</span>
-              <span class="shrink-0 font-mono text-[11px] text-muted">{{ formatTime(task.dueAt) }}</span>
-            </li>
-          </ul>
-        </section>
-
-        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
-          <h2 class="text-sm font-semibold text-highlighted">
-            Done on your behalf
-          </h2>
-          <p
-            v-if="!data?.done.length"
-            class="text-sm text-muted"
-          >
-            No actions yet.
-          </p>
-          <ol
-            v-else
-            class="space-y-2"
-          >
-            <li
-              v-for="entry in data.done"
-              :key="entry.id"
-              class="rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-medium text-highlighted">{{ entry.title }}</span>
-                <span class="shrink-0 font-mono text-[11px] text-muted">{{ formatTime(entry.createdAt) }}</span>
-              </div>
-              <p class="text-xs text-muted">
-                {{ entry.kind }} · {{ entry.status }}<span v-if="entry.toolkit"> · {{ entry.toolkit }}</span>
-              </p>
-            </li>
-          </ol>
-        </section>
-
-        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
-          <h2 class="text-sm font-semibold text-highlighted">
-            Events received
-          </h2>
-          <p
-            v-if="!data?.events.length"
-            class="text-sm text-muted"
-          >
-            No events from connected apps yet.
-          </p>
-          <ol
-            v-else
-            class="space-y-2"
-          >
-            <li
-              v-for="entry in data.events"
-              :key="entry.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
-            >
-              <span class="text-sm text-highlighted">{{ entry.title }}</span>
-              <span class="shrink-0 font-mono text-[11px] text-muted">{{ formatTime(entry.createdAt) }}</span>
-            </li>
-          </ol>
-        </section>
-
-        <section class="min-w-0 space-y-2.5 rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
-          <h2 class="text-sm font-semibold text-highlighted">
-            Controls
-          </h2>
-          <div class="rounded-lg border border-default/50 bg-elevated/20 p-3 text-sm">
-            <p class="text-highlighted">
-              Check-ins are {{ data?.controls.proactiveEnabled ? "on" : "off" }}
-              <span
-                v-if="data?.controls.proactiveEnabled"
-                class="text-muted"
-              >· {{ data.controls.proactiveFrequency }} · {{ data.controls.proactiveChannel }}</span>
+              Nothing is waiting. Actions that need your yes appear here, and you can also answer them in the chat.
             </p>
-            <NuxtLink
-              to="/settings/profile"
-              class="mt-1 inline-block text-xs text-primary"
+            <ul
+              v-else
+              class="space-y-2"
             >
-              Change in settings
-            </NuxtLink>
-          </div>
+              <li
+                v-for="entry in data.waiting"
+                :key="entry.id"
+                class="min-w-0 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
+              >
+                <p class="text-sm font-medium break-words text-highlighted">
+                  {{ activityTitle(entry) }}
+                </p>
+                <p class="text-xs break-words text-muted">
+                  {{ entry.detail }}
+                </p>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <NuxtLink
+                    to="/chat"
+                    class="text-xs text-primary"
+                  >
+                    Review in chat
+                  </NuxtLink>
+                  <div class="flex items-center gap-1">
+                    <span
+                      v-if="entry.tag"
+                      class="rounded border border-default px-1 py-px font-mono text-[10px] tracking-wider text-muted"
+                    >{{ entry.tag }}</span>
+                    <UButton
+                      size="xs"
+                      color="neutral"
+                      variant="ghost"
+                      :loading="resolving[entry.id] === 'decline'"
+                      :disabled="!!resolving[entry.id]"
+                      @click="resolve(entry, 'decline')"
+                    >
+                      Decline
+                    </UButton>
+                    <UButton
+                      size="xs"
+                      :loading="resolving[entry.id] === 'approve'"
+                      :disabled="!!resolving[entry.id]"
+                      @click="resolve(entry, 'approve')"
+                    >
+                      Approve
+                    </UButton>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
+            <h2 class="text-sm font-semibold text-highlighted">
+              Watching
+            </h2>
+            <p
+              v-if="!data?.watching.length"
+              class="text-sm text-muted"
+            >
+              No upcoming due dates are being tracked.
+            </p>
+            <ul
+              v-else
+              class="space-y-2"
+            >
+              <li
+                v-for="task in data.watching"
+                :key="task.id"
+                class="min-w-0 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
+              >
+                <p class="text-sm break-words text-highlighted">
+                  {{ task.title }}
+                </p>
+                <p class="mt-0.5 text-xs text-muted">
+                  Due {{ formatTime(task.dueAt) }}
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <section class="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
+            <h2 class="text-sm font-semibold text-highlighted">
+              Done on your behalf
+            </h2>
+            <p
+              v-if="!data?.done.length"
+              class="text-sm text-muted"
+            >
+              No actions yet.
+            </p>
+            <ul
+              v-else
+              class="space-y-2"
+            >
+              <li
+                v-for="entry in data.done"
+                :key="entry.id"
+                class="min-w-0 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
+              >
+                <p class="text-sm font-medium break-words text-highlighted">
+                  {{ activityTitle(entry) }}
+                </p>
+                <p class="mt-0.5 text-xs break-words text-muted">
+                  {{ activityMeta(entry) }}
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <section class="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
+            <h2 class="text-sm font-semibold text-highlighted">
+              Events received
+            </h2>
+            <p
+              v-if="!data?.events.length"
+              class="text-sm text-muted"
+            >
+              No events from connected apps yet.
+            </p>
+            <ul
+              v-else
+              class="space-y-2"
+            >
+              <li
+                v-for="entry in data.events"
+                :key="entry.id"
+                class="min-w-0 rounded-lg border border-default/50 bg-default/30 px-3 py-2.5"
+              >
+                <p class="text-sm font-medium break-words text-highlighted">
+                  {{ activityTitle(entry) }}
+                </p>
+                <p class="mt-0.5 text-xs break-words text-muted">
+                  {{ activityMeta(entry) }}
+                </p>
+              </li>
+            </ul>
+          </section>
+
+          <section class="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-default/70 bg-elevated/20 p-3.5 sm:p-4">
+            <h2 class="text-sm font-semibold text-highlighted">
+              Controls
+            </h2>
+            <div class="rounded-lg border border-default/50 bg-elevated/20 p-3 text-sm">
+              <p class="text-highlighted">
+                Check-ins are {{ data?.controls.proactiveEnabled ? "on" : "off" }}
+                <span
+                  v-if="data?.controls.proactiveEnabled"
+                  class="text-muted"
+                >· {{ data.controls.proactiveFrequency }} · {{ data.controls.proactiveChannel }}</span>
+              </p>
+              <NuxtLink
+                to="/settings/profile"
+                class="mt-1 inline-block text-xs text-primary"
+              >
+                Change in settings
+              </NuxtLink>
+            </div>
           </section>
         </div>
       </div>
