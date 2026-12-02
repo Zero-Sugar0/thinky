@@ -239,7 +239,7 @@ function resetForm() {
               v-if="form.proactiveEnabled"
               inline
               label="How Often"
-              description="Routine check-ins at most this often. Urgent reminders for overdue tasks still come through."
+              description="Routine check-ins follow this interval while you are awake. Quiet hours and a three-per-day cap apply; overdue or due-soon items can trigger sooner."
             >
               <UInputMenu
                 v-model="form.proactiveFrequency"

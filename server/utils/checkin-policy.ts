@@ -9,9 +9,6 @@ export const QUIET_END_HOUR = 8;
 export const DAILY_CHECKIN_CAP = 3;
 /** A category that was sent this recently is not repeated. */
 export const CATEGORY_COOLDOWN_HOURS = 6;
-/** Chance that a routine (non-urgent) window produces a check-in. Keeps timing unpredictable. */
-export const BASE_SEND_CHANCE = 0.5;
-
 export interface RecentCheckin {
   category: CheckinCategory;
   hoursAgo: number;
@@ -35,7 +32,6 @@ export interface CheckinSignals {
 
 /** Random numbers in [0, 1), supplied by the caller so the decision stays deterministic in tests. */
 export interface CheckinRolls {
-  gate: number;
   pick: number;
 }
 
@@ -53,7 +49,7 @@ function recentlySent(signals: CheckinSignals, category: CheckinCategory): boole
  * Order of rules:
  * 1. Quiet hours and the daily cap always win.
  * 2. Overdue or due-soon work is always "important" (unless one was just sent).
- * 3. Routine check-ins fire on a random gate, then a weighted pick among eligible categories.
+ * 3. Routine check-ins follow the selected cadence, then pick a weighted eligible category.
  */
 export function decideCheckin(signals: CheckinSignals, rolls: CheckinRolls): CheckinCategory | null {
   if (isQuietHour(signals.localHour)) return null;
@@ -69,8 +65,6 @@ export function decideCheckin(signals: CheckinSignals, rolls: CheckinRolls): Che
     .filter(c => c.category !== "important")
     .reduce<number | null>((min, c) => (min === null || c.hoursAgo < min ? c.hoursAgo : min), null);
   if (lastRoutine !== null && lastRoutine < signals.cadenceHours) return null;
-
-  if (rolls.gate >= BASE_SEND_CHANCE) return null;
 
   const candidates: Array<{ category: CheckinCategory; weight: number }> = [];
   if (signals.staleTasks > 0) {

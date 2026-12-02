@@ -277,7 +277,7 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
         v-else
         class="flex min-h-0 min-w-0 flex-1 overflow-hidden"
       >
-        <UContainer class="mx-auto flex h-full w-full max-w-4xl min-h-0 min-w-0 flex-1 flex-col gap-3 px-3 pb-[env(safe-area-inset-bottom)] sm:px-6">
+        <UContainer class="mx-auto flex h-full w-full max-w-6xl min-h-0 min-w-0 flex-1 flex-col gap-3 px-3 pb-[env(safe-area-inset-bottom)] sm:px-6">
           <UChatMessages
             should-auto-scroll
             :messages="messages"
@@ -367,17 +367,6 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 @change="handleAttachmentChange"
               >
               <UButton
-                :icon="recording ? 'i-lucide-square' : 'i-lucide-mic'"
-                :color="recording ? 'error' : 'neutral'"
-                :variant="recording ? 'soft' : 'ghost'"
-                :loading="transcribing"
-                size="sm"
-                class="min-h-10 min-w-10 sm:min-h-8 sm:min-w-8"
-                :aria-label="recording ? 'Stop recording' : 'Dictate a message'"
-                :title="recording ? 'Stop recording' : 'Dictate a message'"
-                @click="toggleRecording"
-              />
-              <UButton
                 icon="i-lucide-plus"
                 color="neutral"
                 variant="ghost"
@@ -423,9 +412,20 @@ function handleInputResponses(responses: Parameters<typeof respond>[0]) {
                 />
               </span>
               <ChatStreamInspector :status="status" />
+              <UButton
+                :icon="recording ? 'i-lucide-square' : 'i-lucide-mic'"
+                :color="recording ? 'error' : 'neutral'"
+                :variant="recording ? 'soft' : 'ghost'"
+                :loading="transcribing"
+                size="sm"
+                class="ms-auto min-h-10 min-w-10 shrink-0 sm:min-h-8 sm:min-w-8"
+                :aria-label="recording ? 'Stop recording' : 'Dictate a message'"
+                :title="recording ? 'Stop recording' : 'Dictate a message'"
+                @click="toggleRecording"
+              />
 
               <UChatPromptSubmit
-                class="ms-auto shrink-0"
+                class="shrink-0"
                 :status="status"
                 color="neutral"
                 size="sm"

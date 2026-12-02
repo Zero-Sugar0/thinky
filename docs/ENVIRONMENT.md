@@ -126,14 +126,14 @@ See [Customization](./CUSTOMIZATION.md#integrations) for setup steps.
 
 ## Upstash QStash: check-ins and reminders (optional)
 
-All scheduled work runs on Upstash QStash, not on Eve cron. Create two schedules in the QStash console:
+All scheduled work runs on Upstash QStash, not on Eve cron. In production, the Nuxt server automatically creates or updates two named QStash schedules at startup, using the production URL and `QSTASH_TOKEN`:
 
 | Route | Schedule | Purpose |
 |-------|----------|---------|
 | `POST https://your-domain.vercel.app/api/cron/dispatch` | every minute (`* * * * *`) | Sends due reminders on time and drains queued check-ins to each user's channels |
-| `POST https://your-domain.vercel.app/api/cron/proactive-check` | hourly (`0 * * * *`) | Decides whether each opted-in user gets a routine check-in, then queues it. Each user sets their own frequency (2h, 4h, 8h or daily) in Settings, and urgent overdue items are not limited by it |
+| `POST https://your-domain.vercel.app/api/cron/proactive-check` | every 15 minutes (`*/15 * * * *`) | Checks whether each opted-in user is due for a routine check-in, then queues it |
 
-The check-in policy is random within limits: quiet hours 22:00 to 08:00 in the user's timezone, at most three check-ins in any 24 hours, a six-hour cooldown per category, and about half of routine windows produce one. Overdue or due-soon tasks are always surfaced.
+A user's selected interval (2h, 4h, 8h, or daily) is the minimum time between routine check-ins. Delivery is checked every 15 minutes, so a due check-in can arrive up to 15 minutes later. Quiet hours (22:00–08:00 in the user's timezone), a maximum of three check-ins in any rolling 24 hours, and a six-hour cooldown per category still apply. Overdue or due-soon tasks are surfaced separately.
 
 | Variable | Description |
 |----------|-------------|

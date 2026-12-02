@@ -99,6 +99,74 @@ function getVisibleToolTeam(part: Parameters<typeof getToolName>[0]) {
     : undefined;
 }
 
+function getToolIcon(part: Parameters<typeof getToolName>[0]) {
+  const name = getToolName(part).toLowerCase();
+  if (/search|find|browse|web/.test(name)) return "i-lucide-search";
+  if (/weather|forecast/.test(name)) return "i-lucide-cloud-sun";
+  if (/calendar|schedule|meeting|event|reminder/.test(name)) return "i-lucide-calendar-clock";
+  if (/memory|profile/.test(name)) return "i-lucide-brain";
+  if (/send|message|email|slack|telegram|imessage/.test(name)) return "i-lucide-send";
+  if (/run|shell|bash|command|exec/.test(name)) return "i-lucide-terminal";
+  if (/write|create|save|add/.test(name)) return "i-lucide-file-plus-2";
+  if (/edit|update|patch|modify/.test(name)) return "i-lucide-file-pen-line";
+  if (/read|list|file|document/.test(name)) return "i-lucide-file-search";
+  return "i-lucide-wrench";
+}
+
+function getToolOutputNote(part: Parameters<typeof getToolName>[0]) {
+  const invocation = part as typeof part & {
+    output?: unknown;
+    errorText?: string;
+    state?: string;
+  };
+
+  if (invocation.errorText || invocation.state === "output-error") return "Failed";
+  if (invocation.state === "approval-requested") return "Needs approval";
+  if (invocation.output === undefined) {
+    return isToolStreaming(part) ? "Working" : "In progress";
+  }
+
+  const output = invocation.output;
+  if (Array.isArray(output)) return `${output.length} results`;
+  if (output && typeof output === "object") {
+    const result = output as Record<string, unknown>;
+    for (const key of ["summary", "message", "note", "description"]) {
+      const value = result[key];
+      if (typeof value === "string" && value.trim()) {
+        return value.replace(/\s+/g, " ").trim().slice(0, 72);
+      }
+    }
+
+    for (const key of ["sources", "results", "files", "items", "tasks", "events"]) {
+      if (Array.isArray(result[key])) return `${result[key].length} ${key}`;
+    }
+    if (typeof result.count === "number") return `${result.count} results`;
+  }
+
+  return invocation.state === "output-available" ? "Completed" : undefined;
+}
+
+function getToolSuffix(part: Parameters<typeof getToolName>[0]) {
+  const toolName = getToolName(part);
+  const isSearch = /(?:web_search|google_search)/i.test(toolName);
+  const note = getToolOutputNote(part);
+  const team = getVisibleToolTeam(part);
+
+  if (isSearch) {
+    const query = getSearchQuery(part);
+    const sourceCount = getSources(part).length;
+    return [query, sourceCount ? `${sourceCount} sources` : note, team]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  return [note, team].filter(Boolean).join(" · ") || undefined;
+}
+
+function formatToolData(value: unknown) {
+  return ["```json", JSON.stringify(value, null, 2) ?? "null", "```"].join("\n");
+}
+
 const showThinking = computed(
   () =>
     props.message.role === "assistant"
@@ -151,7 +219,8 @@ const showThinking = computed(
       <UChatTool
         v-else-if="getToolName(part) === 'web_search' || getToolName(part) === 'google_search'"
         :text="isToolStreaming(part) ? 'Searching the web...' : 'Searched the web'"
-        :suffix="getSearchQuery(part)"
+        :suffix="getToolSuffix(part)"
+        :icon="getToolIcon(part)"
         :streaming="isToolStreaming(part)"
         chevron="leading"
         class="chat-tool-step"
@@ -161,7 +230,8 @@ const showThinking = computed(
       <UChatTool
         v-else-if="getToolName(part) !== 'ask_question'"
         :text="getVisibleToolName(part)"
-        :suffix="getVisibleToolTeam(part)"
+        :suffix="getToolSuffix(part)"
+        :icon="getToolIcon(part)"
         :streaming="isToolStreaming(part)"
         chevron="leading"
         :default-open="part.state === 'approval-requested'"
@@ -174,16 +244,20 @@ const showThinking = computed(
           @input-responses="emit('inputResponses', $event)"
         />
 
-        <pre
+        <div
           v-if="part.input && (!isDynamicToolUIPart(part) || shouldShowToolInput(part as EveDynamicToolPart))"
-          class="max-h-40 max-w-full overflow-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
-        >{{ JSON.stringify(part.input, null, 2) }}</pre>
+          class="chat-prose chat-tool-data min-w-0 max-w-full text-xs"
+        >
+          <ChatComark :value="formatToolData(part.input)" />
+        </div>
 
-        <pre
+        <div
           v-if="part.output || part.errorText"
-          class="max-h-48 max-w-full overflow-auto rounded-md bg-muted/50 px-2 py-1.5 font-mono text-[11px] leading-relaxed"
-          :class="part.errorText ? 'text-error' : ''"
-        >{{ part.errorText ?? JSON.stringify(part.output, null, 2) }}</pre>
+          class="chat-prose chat-tool-data min-w-0 max-w-full text-xs"
+        >
+          <p v-if="part.errorText" class="text-error">{{ part.errorText }}</p>
+          <ChatComark v-else :value="formatToolData(part.output)" />
+        </div>
       </UChatTool>
 
       <AgentInputRequest
