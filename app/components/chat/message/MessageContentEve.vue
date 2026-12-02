@@ -29,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   inputResponses: [responses: AgentInputResponse[]];
   retry: [];
+  edit: [text: string];
 }>();
 
 const copied = ref(false);
@@ -315,7 +316,7 @@ const showThinking = computed(
       </div>
         <div
           v-else
-          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(100%,38rem)] rounded-[0.85rem] border border-default/80 bg-elevated/80 px-4 py-3 text-[0.9375rem] leading-6 text-highlighted [overflow-wrap:anywhere] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
+          class="chat-prose chat-user-bubble ml-auto w-fit max-w-[min(88%,36rem)] rounded-3xl bg-elevated px-4 py-2.5 text-[15px] leading-6 text-highlighted [overflow-wrap:anywhere] sm:px-5 sm:py-3 [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_pre]:my-1 [&_pre]:max-w-full [&_table]:text-[12px]"
         >
           <ChatComark
             :value="part.text"
@@ -326,8 +327,34 @@ const showThinking = computed(
   </template>
 
   <div
+    v-if="message.role === 'user' && copyText"
+    class="ml-auto flex items-center gap-0.5 pt-0.5"
+  >
+    <UTooltip text="Copy">
+      <UButton
+        :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="Copy message"
+        @click="copyReply"
+      />
+    </UTooltip>
+    <UTooltip text="Edit">
+      <UButton
+        icon="i-lucide-pencil"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="Edit message"
+        @click="emit('edit', copyText)"
+      />
+    </UTooltip>
+  </div>
+
+  <div
     v-if="message.role === 'assistant' && copyText && !(isLast && isBusy)"
-    class="-ml-1 flex items-center gap-0.5"
+    class="-ml-1 flex items-center gap-0.5 pt-0.5"
   >
     <UTooltip text="Copy">
       <UButton
